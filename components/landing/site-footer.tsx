@@ -12,11 +12,9 @@ export function FinalCta() {
         <p className="max-w-xl text-pretty leading-relaxed text-muted-foreground">
           Thousands of strangers are online right now. Say hi to one of them.
         </p>
-        <Button asChild size="lg" className="gap-2 text-base font-semibold">
-          <Link href="/chat">
-            <Mic className="size-5" aria-hidden="true" />
-            Start Chatting Now
-          </Link>
+        <Button render={<Link href="/chat" />} size="lg" className="gap-2 text-base font-semibold">
+          <Mic className="size-5" aria-hidden="true" />
+          Start Chatting Now
         </Button>
       </div>
     </section>

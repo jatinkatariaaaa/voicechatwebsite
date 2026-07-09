@@ -24,22 +24,22 @@ export function Hero() {
           call or text chat. Completely anonymous, totally free, and no account needed.
         </p>
         <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-          <Button asChild size="lg" className="w-full gap-2 text-base font-semibold sm:w-auto">
-            <Link href="/chat?mode=voice">
-              <Mic className="size-5" aria-hidden="true" />
-              Start Voice Chat
-            </Link>
+          <Button
+            render={<Link href="/chat?mode=voice" />}
+            size="lg"
+            className="w-full gap-2 text-base font-semibold sm:w-auto"
+          >
+            <Mic className="size-5" aria-hidden="true" />
+            Start Voice Chat
           </Button>
           <Button
-            asChild
+            render={<Link href="/chat?mode=text" />}
             size="lg"
             variant="secondary"
             className="w-full gap-2 text-base font-semibold sm:w-auto"
           >
-            <Link href="/chat?mode=text">
-              <MessageSquare className="size-5" aria-hidden="true" />
-              Start Text Chat
-            </Link>
+            <MessageSquare className="size-5" aria-hidden="true" />
+            Start Text Chat
           </Button>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">

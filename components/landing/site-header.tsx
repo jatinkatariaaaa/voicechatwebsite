@@ -23,8 +23,8 @@ export function SiteHeader() {
             FAQ
           </a>
         </nav>
-        <Button asChild size="sm" className="font-semibold">
-          <Link href="/chat">Start Chatting</Link>
+        <Button render={<Link href="/chat" />} size="sm" className="font-semibold">
+          Start Chatting
         </Button>
       </div>
     </header>

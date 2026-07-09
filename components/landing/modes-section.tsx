@@ -45,11 +45,9 @@ export function ModesSection() {
               <span className="text-xs text-muted-foreground">02:41</span>
             </div>
           </div>
-          <Button asChild className="gap-2 font-semibold">
-            <Link href="/chat?mode=voice">
-              <Mic className="size-4" aria-hidden="true" />
-              Try Voice Chat
-            </Link>
+          <Button render={<Link href="/chat?mode=voice" />} className="gap-2 font-semibold">
+            <Mic className="size-4" aria-hidden="true" />
+            Try Voice Chat
           </Button>
         </div>
         {/* Text card */}
@@ -77,11 +75,13 @@ export function ModesSection() {
               <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:240ms]" />
             </div>
           </div>
-          <Button asChild variant="secondary" className="gap-2 font-semibold">
-            <Link href="/chat?mode=text">
-              <MessageSquare className="size-4" aria-hidden="true" />
-              Try Text Chat
-            </Link>
+          <Button
+            render={<Link href="/chat?mode=text" />}
+            variant="secondary"
+            className="gap-2 font-semibold"
+          >
+            <MessageSquare className="size-4" aria-hidden="true" />
+            Try Text Chat
           </Button>
         </div>
       </div>

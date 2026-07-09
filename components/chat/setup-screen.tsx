@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Mic, MessageSquare, Globe } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { COUNTRIES } from '@/lib/countries'
-import { INTERESTS } from '@/lib/interests'
+import { SUGGESTED_INTERESTS } from '@/lib/interests'
 import { cn } from '@/lib/utils'
 import type { ChatMode, MatchPreferences } from '@/lib/chat-types'
 
@@ -102,7 +102,7 @@ export function SetupScreen({ initialMode, onStart }: SetupScreenProps) {
           </span>
         </p>
         <div className="flex flex-wrap gap-2">
-          {INTERESTS.map((interest) => {
+          {SUGGESTED_INTERESTS.map((interest) => {
             const selected = interests.includes(interest)
             return (
               <button
