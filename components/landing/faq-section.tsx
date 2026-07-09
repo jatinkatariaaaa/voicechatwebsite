@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Plus } from 'lucide-react'
 
 const FAQS = [
   {
@@ -34,32 +34,48 @@ export function FaqSection() {
   const [open, setOpen] = useState<number | null>(0)
 
   return (
-    <section id="faq" className="mx-auto max-w-3xl px-4 py-16 md:py-24">
-      <div className="mb-10 flex flex-col items-center gap-3 text-center">
-        <h2 className="text-balance text-3xl font-bold tracking-tight md:text-4xl">
-          Frequently asked questions
-        </h2>
-      </div>
-      <div className="flex flex-col gap-3">
-        {FAQS.map((faq, i) => (
-          <div key={faq.q} className="overflow-hidden rounded-xl border border-border bg-card">
-            <button
-              type="button"
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold"
-              onClick={() => setOpen(open === i ? null : i)}
-              aria-expanded={open === i}
-            >
-              {faq.q}
-              <ChevronDown
-                className={`size-5 shrink-0 text-muted-foreground transition-transform ${open === i ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
-            </button>
-            {open === i && (
-              <p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground">{faq.a}</p>
-            )}
+    <section id="faq" className="border-b border-foreground/20">
+      <div className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-24">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+              [ 03 — FAQ ]
+            </p>
+            <h2 className="mt-2 text-balance font-heading text-4xl font-black uppercase tracking-tight md:text-6xl">
+              Questions<span className="text-primary">.</span>
+            </h2>
           </div>
-        ))}
+          <div className="border-t border-foreground/20 lg:col-span-8">
+            {FAQS.map((faq, i) => (
+              <div key={faq.q} className="border-b border-foreground/20">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                  onClick={() => setOpen(open === i ? null : i)}
+                  aria-expanded={open === i}
+                >
+                  <span className="flex items-baseline gap-4">
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="font-heading text-base font-bold uppercase tracking-tight md:text-lg">
+                      {faq.q}
+                    </span>
+                  </span>
+                  <Plus
+                    className={`size-5 shrink-0 text-primary transition-transform ${open === i ? 'rotate-45' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {open === i && (
+                  <p className="pb-6 pl-10 pr-4 text-sm leading-relaxed text-muted-foreground md:max-w-2xl">
+                    {faq.a}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )

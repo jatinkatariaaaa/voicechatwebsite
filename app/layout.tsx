@@ -1,16 +1,18 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans, Space_Grotesk } from 'next/font/google'
+import { Archivo, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 
-const dmSans = DM_Sans({
+const archivo = Archivo({
   subsets: ['latin'],
-  variable: '--font-dm-sans',
+  variable: '--font-archivo',
+  weight: ['400', '500', '600', '700', '800', '900'],
 })
 
-const spaceGrotesk = Space_Grotesk({
+const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  variable: '--font-space-grotesk',
+  variable: '--font-plex-mono',
+  weight: ['400', '500', '600'],
 })
 
 export const metadata: Metadata = {
@@ -21,8 +23,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#0e1220',
+  colorScheme: 'light',
+  themeColor: '#e9e9e6',
 }
 
 export default function RootLayout({
@@ -31,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`bg-background ${dmSans.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={`bg-background ${archivo.variable} ${plexMono.variable}`}>
       <body className="antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

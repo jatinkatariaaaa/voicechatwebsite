@@ -1,31 +1,44 @@
 import Link from 'next/link'
-import { AudioLines } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { OnlineCounter } from '@/components/online-counter'
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary">
-            <AudioLines className="size-5 text-primary-foreground" aria-hidden="true" />
+    <header className="sticky top-0 z-50 border-b border-foreground/20 bg-background">
+      <div className="mx-auto flex h-14 max-w-7xl items-stretch justify-between px-4 md:px-8">
+        <Link href="/" className="flex items-center gap-3">
+          <span className="font-heading text-xl font-black uppercase tracking-tight text-primary">
+            Voxly
           </span>
-          <span className="font-heading text-xl font-bold tracking-tight">Voxly</span>
+          <span className="hidden font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:inline">
+            v1.0
+          </span>
         </Link>
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
-          <a href="#modes" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-            Chat Modes
+        <nav
+          className="hidden items-center gap-8 font-mono text-xs uppercase tracking-widest md:flex"
+          aria-label="Main navigation"
+        >
+          <a href="#modes" className="text-muted-foreground transition-colors hover:text-primary">
+            Modes
           </a>
-          <a href="#features" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <a
+            href="#features"
+            className="text-muted-foreground transition-colors hover:text-primary"
+          >
             Features
           </a>
-          <a href="#faq" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <a href="#faq" className="text-muted-foreground transition-colors hover:text-primary">
             FAQ
           </a>
         </nav>
-        <Button render={<Link href="/chat" />} size="sm" className="font-semibold">
-          Start Chatting
-        </Button>
+        <div className="flex items-center gap-4">
+          <OnlineCounter className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground lg:flex" />
+          <Link
+            href="/chat"
+            className="flex h-8 items-center border border-primary bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-widest text-primary-foreground transition-colors hover:bg-background hover:text-primary"
+          >
+            Start
+          </Link>
+        </div>
       </div>
     </header>
   )

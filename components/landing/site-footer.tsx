@@ -1,21 +1,34 @@
 import Link from 'next/link'
-import { AudioLines, Mic } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowRight } from 'lucide-react'
+import { OnlineCounter } from '@/components/online-counter'
 
 export function FinalCta() {
   return (
-    <section className="border-t border-border bg-card/40">
-      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 py-16 text-center md:py-24">
-        <h2 className="text-balance text-3xl font-bold tracking-tight md:text-4xl">
-          Your next great conversation is one tap away
-        </h2>
-        <p className="max-w-xl text-pretty leading-relaxed text-muted-foreground">
-          Thousands of strangers are online right now. Say hi to one of them.
+    <section className="border-b border-foreground/20 bg-foreground text-background">
+      <div className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-24">
+        <p className="font-mono text-xs uppercase tracking-widest text-background/60">
+          [ 04 — Start now ]
         </p>
-        <Button render={<Link href="/chat" />} size="lg" className="gap-2 text-base font-semibold">
-          <Mic className="size-5" aria-hidden="true" />
-          Start Chatting Now
-        </Button>
+        <h2 className="mt-2 text-balance font-heading text-[10vw] font-black uppercase leading-[0.95] tracking-tighter md:text-7xl lg:text-8xl">
+          Your next great
+          <br />
+          conversation is
+          <br />
+          <span className="text-primary">one tap away.</span>
+        </h2>
+        <div className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-center">
+          <Link
+            href="/chat"
+            className="group flex h-14 w-fit items-center gap-4 bg-primary px-8 font-mono text-sm font-semibold uppercase tracking-widest text-primary-foreground transition-colors hover:bg-background hover:text-foreground"
+          >
+            Start chatting now
+            <ArrowRight
+              className="size-4 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
+          <OnlineCounter className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-background/60" />
+        </div>
       </div>
     </section>
   )
@@ -23,16 +36,17 @@ export function FinalCta() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground md:flex-row">
-        <div className="flex items-center gap-2">
-          <span className="flex size-6 items-center justify-center rounded-md bg-primary">
-            <AudioLines className="size-4 text-primary-foreground" aria-hidden="true" />
-          </span>
-          <span className="font-heading font-bold text-foreground">Voxly</span>
-        </div>
-        <p>Be kind. Stay anonymous. Have fun.</p>
-        <p>&copy; {new Date().getFullYear()} Voxly. All rights reserved.</p>
+    <footer className="bg-foreground text-background">
+      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 py-8 md:flex-row md:items-center md:px-8">
+        <span className="font-heading text-lg font-black uppercase tracking-tight text-primary">
+          Voxly
+        </span>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-background/60">
+          Be kind. Stay anonymous. Have fun.
+        </p>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-background/60">
+          &copy; {new Date().getFullYear()} Voxly — All rights reserved
+        </p>
       </div>
     </footer>
   )

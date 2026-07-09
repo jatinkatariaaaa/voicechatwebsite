@@ -1,60 +1,87 @@
 import Link from 'next/link'
-import { Mic, MessageSquare, ShieldCheck, Globe2, UserX } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { OnlineCounter } from '@/components/online-counter'
+import { Mic, MessageSquare, ArrowRight } from 'lucide-react'
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-        style={{
-          background:
-            'radial-gradient(ellipse 60% 45% at 50% 0%, oklch(0.62 0.21 262 / 0.22), transparent)',
-        }}
-      />
-      <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 pb-20 pt-16 text-center md:pb-28 md:pt-24">
-        <OnlineCounter className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm text-muted-foreground" />
-        <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight md:text-6xl">
-          Talk to strangers. <span className="text-primary">Make real connections.</span>
-        </h1>
-        <p className="max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-          Voxly instantly connects you with someone new anywhere in the world for a live voice
-          call or text chat. Completely anonymous, totally free, and no account needed.
+    <section className="border-b border-foreground/20">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 md:px-8 md:pb-24 md:pt-20">
+        <p className="mb-6 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          [ Anonymous voice &amp; text chat ]
         </p>
-        <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-          <Button
-            render={<Link href="/chat?mode=voice" />}
-            size="lg"
-            className="w-full gap-2 text-base font-semibold sm:w-auto"
-          >
-            <Mic className="size-5" aria-hidden="true" />
-            Start Voice Chat
-          </Button>
-          <Button
-            render={<Link href="/chat?mode=text" />}
-            size="lg"
-            variant="secondary"
-            className="w-full gap-2 text-base font-semibold sm:w-auto"
-          >
-            <MessageSquare className="size-5" aria-hidden="true" />
-            Start Text Chat
-          </Button>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <UserX className="size-4 text-accent" aria-hidden="true" />
-            No signup required
-          </span>
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="size-4 text-accent" aria-hidden="true" />
-            Anonymous & moderated
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Globe2 className="size-4 text-accent" aria-hidden="true" />
-            190+ countries
-          </span>
+        <h1 className="text-balance font-heading text-[13vw] font-black uppercase leading-[0.9] tracking-tighter text-primary md:text-8xl lg:text-9xl">
+          Talk to
+          <br />
+          strangers.
+        </h1>
+        <div className="mt-10 grid gap-10 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-5">
+            <p className="max-w-md font-mono text-sm uppercase leading-relaxed tracking-wide text-foreground">
+              Voxly connects you with someone new anywhere in the world for a live voice call or
+              text chat. Anonymous. Free. No account.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/chat?mode=voice"
+                className="group flex h-12 items-center justify-between gap-4 border border-primary bg-primary px-5 font-mono text-sm font-semibold uppercase tracking-widest text-primary-foreground transition-colors hover:bg-background hover:text-primary"
+              >
+                <span className="flex items-center gap-2">
+                  <Mic className="size-4" aria-hidden="true" />
+                  Voice chat
+                </span>
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                href="/chat?mode=text"
+                className="group flex h-12 items-center justify-between gap-4 border border-foreground px-5 font-mono text-sm font-semibold uppercase tracking-widest text-foreground transition-colors hover:bg-foreground hover:text-background"
+              >
+                <span className="flex items-center gap-2">
+                  <MessageSquare className="size-4" aria-hidden="true" />
+                  Text chat
+                </span>
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+          <div className="md:col-span-7">
+            <dl className="grid grid-cols-3 border-l border-t border-foreground/20">
+              <div className="border-b border-r border-foreground/20 p-4 md:p-6">
+                <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Signup
+                </dt>
+                <dd className="mt-2 font-heading text-2xl font-black uppercase md:text-3xl">
+                  None
+                </dd>
+              </div>
+              <div className="border-b border-r border-foreground/20 p-4 md:p-6">
+                <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Countries
+                </dt>
+                <dd className="mt-2 font-heading text-2xl font-black uppercase md:text-3xl">
+                  190+
+                </dd>
+              </div>
+              <div className="border-b border-r border-foreground/20 p-4 md:p-6">
+                <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Cost
+                </dt>
+                <dd className="mt-2 font-heading text-2xl font-black uppercase text-primary md:text-3xl">
+                  Free
+                </dd>
+              </div>
+              <div className="col-span-3 flex items-center justify-between border-b border-r border-foreground/20 p-4 md:p-6">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Chat history stored
+                </span>
+                <span className="font-heading text-xl font-black uppercase">Never</span>
+              </div>
+            </dl>
+          </div>
         </div>
       </div>
     </section>
