@@ -1,104 +1,137 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams, useRouter } from 'next/navigation'
-import useSWR from 'swr'
-import { AudioLines } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { useMatchmaking } from '@/hooks/use-matchmaking'
-import { SetupScreen } from '@/components/chat/setup-screen'
-import { MatchingScreen } from '@/components/chat/matching-screen'
-import { TextRoom } from '@/components/chat/text-room'
-import { VoiceRoom } from '@/components/chat/voice-room'
-import { OnlineCounter } from '@/components/online-counter'
-import type { ChatMode, MatchPreferences } from '@/lib/chat-types'
-
-const fetcher = (url: string) => fetch(url).then((r) => r.json())
+import { useSearchParams } from 'next/navigation'
+import { AudioLines, Settings, Users } from 'lucide-react'
+import { getVox, useVox } from '@/lib/realtime/client'
+import { KEYS, storage } from '@/lib/realtime/storage'
+import { cn } from '@/lib/utils'
+import { AgeGate } from './age-gate'
+import { FriendsPanel } from './friends-panel'
+import { MatchingScreen } from './matching-screen'
+import { ConnBanner, RingDialog, Toasts } from './overlays'
+import { RoomView } from './room-view'
+import { SettingsPanel } from './settings-panel'
+import { SetupScreen } from './setup-screen'
 
 export function ChatApp() {
-  const searchParams = useSearchParams()
-  const router = useRouter()
-  const initialMode: ChatMode = searchParams.get('mode') === 'text' ? 'text' : 'voice'
+  const vox = getVox()
+  const params = useSearchParams()
+  const modeParam = params.get('mode')
+  const initialMode = modeParam === 'text' ? 'text' : modeParam === 'voice' ? 'voice' : undefined
 
-  const { data: geo } = useSWR<{ country: string }>('/api/geo', fetcher, {
-    revalidateOnFocus: false,
-  })
+  const [ageOk, setAgeOk] = useState<boolean | null>(null)
+  const [panel, setPanel] = useState<'friends' | 'settings' | null>(null)
+  const conn = useVox((s) => s.conn)
+  const needCaptcha = useVox((s) => s.needCaptcha)
+  const phase = useVox((s) => s.phase)
+  const hasRoom = useVox((s) => s.room !== null)
+  const roomId = useVox((s) => s.room?.info.id ?? null)
+  const online = useVox((s) => s.online)
+  const badge = useVox((s) => s.requests.filter((r) => r.dir === 'in').length + s.friends.reduce((n, f) => n + f.unread, 0))
 
-  const { state, match, error, search, cancel, reset } = useMatchmaking()
-  const [setupKey, setSetupKey] = useState(0)
-  const lastPrefsRef = useRef<MatchPreferences | null>(null)
+  // Read the 18+ confirmation after mount (localStorage is client-only).
+  useEffect(() => {
+    vox.init()
+    setAgeOk(storage.get(KEYS.ageOk) === '1')
+  }, [vox])
 
-  const startSearch = useCallback(
-    (prefs: Omit<MatchPreferences, 'country'>) => {
-      const full: MatchPreferences = { ...prefs, country: geo?.country ?? 'XX' }
-      lastPrefsRef.current = full
-      search(full)
+  useEffect(() => {
+    if (!ageOk) return
+    vox.connect()
+    return () => vox.disconnect()
+  }, [ageOk, vox])
+
+  // A new chat or call started (e.g. a friend call accepted from the Friends
+  // panel): close side panels so the call screen is visible.
+  useEffect(() => {
+    if (roomId) setPanel(null)
+  }, [roomId])
+
+  // The server reset the 18+ flag (e.g. storage cleared on another tab).
+  useEffect(() => {
+    if (conn === 'idle' && ageOk && storage.get(KEYS.ageOk) !== '1') setAgeOk(false)
+  }, [conn, ageOk])
+
+  const accept = useCallback(
+    (captcha?: string) => {
+      storage.set(KEYS.ageOk, '1')
+      if (captcha) vox.setCaptcha(captcha)
+      setAgeOk(true)
     },
-    [geo?.country, search],
+    [vox],
   )
 
-  /** Skip: leave current room and immediately search again with same prefs */
-  const handleSkip = useCallback(() => {
-    if (lastPrefsRef.current) {
-      search(lastPrefsRef.current)
-    } else {
-      reset()
-    }
-  }, [search, reset])
-
-  /** End: back to the setup screen */
-  const handleEnd = useCallback(() => {
-    reset()
-    setSetupKey((k) => k + 1)
-  }, [reset])
+  const showGate = ageOk === false || (needCaptcha && ageOk)
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-bold">
-          <AudioLines className="size-5 text-primary" aria-hidden="true" />
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
+        <Link href="/" className="flex items-center gap-2 font-heading font-black uppercase tracking-tight text-primary">
+          <AudioLines className="size-5" aria-hidden="true" />
           Voxly
         </Link>
-        <OnlineCounter />
+        <div className="flex items-center gap-2">
+          <span className="hidden items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:flex">
+            <span className={cn('size-2 rounded-full', conn === 'open' ? 'bg-success' : 'bg-amber-500')} aria-hidden="true" />
+            {conn === 'open' ? `${online} online` : conn === 'reconnecting' ? 'Reconnecting' : 'Connecting'}
+          </span>
+          {ageOk && (
+            <>
+              <button
+                type="button"
+                onClick={() => setPanel('friends')}
+                className="relative flex h-9 items-center gap-1.5 border border-border px-3 text-sm hover:bg-secondary"
+                data-testid="friends-button"
+              >
+                <Users className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Friends</span>
+                {badge > 0 && (
+                  <span className="absolute -right-2 -top-2 min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] font-bold text-primary-foreground">
+                    {badge}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPanel('settings')}
+                className="flex size-9 items-center justify-center border border-border hover:bg-secondary"
+                aria-label="Settings"
+              >
+                <Settings className="size-4" />
+              </button>
+            </>
+          )}
+        </div>
       </header>
 
+      <ConnBanner />
+
       <main className="flex min-h-0 flex-1 flex-col">
-        {state === 'idle' && (
-          <SetupScreen key={setupKey} initialMode={initialMode} onStart={startSearch} />
-        )}
-
-        {state === 'searching' && lastPrefsRef.current && (
-          <MatchingScreen
-            mode={lastPrefsRef.current.mode}
-            countryWanted={lastPrefsRef.current.countryWanted}
-            interests={lastPrefsRef.current.interests}
-            onCancel={cancel}
-          />
-        )}
-
-        {state === 'matched' && match && match.mode === 'text' && (
-          <TextRoom key={match.roomId} match={match} onSkip={handleSkip} onEnd={handleEnd} />
-        )}
-
-        {state === 'matched' && match && match.mode === 'voice' && (
-          <VoiceRoom key={match.roomId} match={match} onSkip={handleSkip} onEnd={handleEnd} />
-        )}
-
-        {state === 'error' && (
-          <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
-            <p className="text-sm text-muted-foreground text-pretty">
-              {error ?? 'Something went wrong.'}
-            </p>
-            <div className="flex gap-2">
-              <Button onClick={handleEnd} variant="secondary">
-                Back
-              </Button>
-              <Button onClick={() => router.refresh()}>Retry</Button>
-            </div>
+        {ageOk === null ? null : showGate ? (
+          <AgeGate onAccept={accept} needCaptcha={needCaptcha} />
+        ) : phase === 'room' && hasRoom ? (
+          <RoomView />
+        ) : phase === 'searching' ? (
+          <MatchingScreen />
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <SetupScreen initialMode={initialMode} />
           </div>
         )}
       </main>
+
+      <FriendsPanel
+        open={panel === 'friends'}
+        onClose={() => {
+          setPanel(null)
+          vox.openDm(null)
+        }}
+      />
+      <SettingsPanel open={panel === 'settings'} onClose={() => setPanel(null)} />
+      <RingDialog />
+      <Toasts />
     </div>
   )
 }

@@ -1,53 +1,43 @@
+import { COUNTRY_CODES } from '@/shared/validate'
+
 export interface Country {
   code: string
   name: string
   flag: string
 }
 
-export const COUNTRIES: Country[] = [
-  { code: 'AR', name: 'Argentina', flag: '🇦🇷' },
-  { code: 'AU', name: 'Australia', flag: '🇦🇺' },
-  { code: 'BD', name: 'Bangladesh', flag: '🇧🇩' },
-  { code: 'BR', name: 'Brazil', flag: '🇧🇷' },
-  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
-  { code: 'CN', name: 'China', flag: '🇨🇳' },
-  { code: 'CO', name: 'Colombia', flag: '🇨🇴' },
-  { code: 'EG', name: 'Egypt', flag: '🇪🇬' },
-  { code: 'FR', name: 'France', flag: '🇫🇷' },
-  { code: 'DE', name: 'Germany', flag: '🇩🇪' },
-  { code: 'IN', name: 'India', flag: '🇮🇳' },
-  { code: 'ID', name: 'Indonesia', flag: '🇮🇩' },
-  { code: 'IT', name: 'Italy', flag: '🇮🇹' },
-  { code: 'JP', name: 'Japan', flag: '🇯🇵' },
-  { code: 'KE', name: 'Kenya', flag: '🇰🇪' },
-  { code: 'MX', name: 'Mexico', flag: '🇲🇽' },
-  { code: 'NL', name: 'Netherlands', flag: '🇳🇱' },
-  { code: 'NG', name: 'Nigeria', flag: '🇳🇬' },
-  { code: 'PK', name: 'Pakistan', flag: '🇵🇰' },
-  { code: 'PH', name: 'Philippines', flag: '🇵🇭' },
-  { code: 'PL', name: 'Poland', flag: '🇵🇱' },
-  { code: 'RU', name: 'Russia', flag: '🇷🇺' },
-  { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦' },
-  { code: 'ZA', name: 'South Africa', flag: '🇿🇦' },
-  { code: 'KR', name: 'South Korea', flag: '🇰🇷' },
-  { code: 'ES', name: 'Spain', flag: '🇪🇸' },
-  { code: 'TH', name: 'Thailand', flag: '🇹🇭' },
-  { code: 'TR', name: 'Turkey', flag: '🇹🇷' },
-  { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪' },
-  { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'US', name: 'United States', flag: '🇺🇸' },
-  { code: 'VN', name: 'Vietnam', flag: '🇻🇳' },
-]
+let displayNames: Intl.DisplayNames | null = null
+function regionName(code: string): string {
+  try {
+    displayNames ??= new Intl.DisplayNames(['en'], { type: 'region' })
+    return displayNames.of(code) ?? code
+  } catch {
+    return code
+  }
+}
 
+/** Emoji flag from an ISO alpha-2 code (regional indicator symbols). */
 export function countryFlag(code: string): string {
-  const c = COUNTRIES.find((c) => c.code === code)
-  return c ? c.flag : '🌍'
+  if (!/^[A-Z]{2}$/.test(code) || code === 'XX') return '🌍'
+  return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
 }
 
 export function countryName(code: string): string {
-  if (code === 'ANY' || code === 'XX') return 'Worldwide'
-  const c = COUNTRIES.find((c) => c.code === code)
-  return c ? c.name : 'Unknown'
+  if (!code || code === 'XX' || code === 'ANY') return 'Somewhere'
+  return regionName(code)
 }
 
-export const VALID_COUNTRY_CODES = new Set(['ANY', 'XX', ...COUNTRIES.map((c) => c.code)])
+let cached: Country[] | null = null
+
+/** Every country, sorted by name, with popular ones for our audience first. */
+export function allCountries(): Country[] {
+  if (cached) return cached
+  const list = COUNTRY_CODES.map((code) => ({ code, name: regionName(code), flag: countryFlag(code) }))
+  list.sort((a, b) => a.name.localeCompare(b.name))
+  const popular = ['IN', 'US', 'GB', 'PK', 'BD', 'NP', 'AE', 'PH', 'ID', 'BR']
+  cached = [
+    ...popular.map((c) => list.find((x) => x.code === c)!).filter(Boolean),
+    ...list.filter((x) => !popular.includes(x.code)),
+  ]
+  return cached
+}

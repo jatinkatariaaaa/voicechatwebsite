@@ -1,4 +1,4 @@
-import { Globe2, Sparkles, ShieldCheck, Zap, Languages, EyeOff } from 'lucide-react'
+import { Globe2, Sparkles, ShieldCheck, Zap, UserPlus, EyeOff } from 'lucide-react'
 
 const FEATURES = [
   {
@@ -17,25 +17,25 @@ const FEATURES = [
     icon: Globe2,
     num: '03',
     title: 'Country filter',
-    body: 'Want to talk to someone from a specific country? Filter matches by region, or keep it worldwide.',
+    body: 'Pick countries to include or skip, and choose who you want to talk to. Or keep it worldwide.',
   },
   {
     icon: EyeOff,
     num: '04',
     title: 'Truly anonymous',
-    body: 'No account, no profile, no history. You get a random handle and your conversations are never stored.',
+    body: 'No signup. You get a random name, voice is never recorded and random chats are never stored.',
   },
   {
-    icon: Languages,
+    icon: UserPlus,
     num: '05',
-    title: 'Practice languages',
-    body: 'Voice chat is the fastest way to improve a new language with real native speakers around the globe.',
+    title: 'Make friends',
+    body: 'Liked the conversation? Add each other as friends to message, play and call again later.',
   },
   {
     icon: ShieldCheck,
     num: '06',
     title: 'Safety first',
-    body: 'One-tap reporting and instant skip keep the community respectful. You are always in control.',
+    body: 'Skip, block or report in one tap. Repeat offenders are banned automatically.',
   },
 ]
 
