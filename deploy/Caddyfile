@@ -1,0 +1,20 @@
+# Caddy gets and renews HTTPS certificates automatically (ports 80 + 443
+# must be open and the domain's DNS must point at this server).
+
+{$VOICE_DOMAIN} {
+	encode zstd gzip
+	# WebSockets (/ws), uploads, images, stats — all go to the realtime server.
+	reverse_proxy voice:8787 {
+		# keep idle WebSockets open; the app pings every 15 s
+		stream_timeout 24h
+		stream_close_delay 5s
+	}
+}
+
+# Optional: serve the website from this VM too (docker compose --profile web).
+# Uncomment and set WEB_DOMAIN in .env:
+#
+# {$WEB_DOMAIN} {
+# 	encode zstd gzip
+# 	reverse_proxy web:3000
+# }

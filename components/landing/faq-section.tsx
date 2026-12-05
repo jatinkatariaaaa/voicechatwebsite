@@ -6,27 +6,31 @@ import { Plus } from 'lucide-react'
 const FAQS = [
   {
     q: 'Is Voxly really free?',
-    a: 'Yes. Voice chat, text chat, image sharing, country filters, and interest matching are all completely free. No hidden paywalls.',
+    a: 'Yes. Voice chat, text chat, photo sharing, gender and country filters, interests, friends and friend calls are all free.',
   },
   {
     q: 'Do I need to create an account?',
-    a: 'No. Voxly is fully anonymous — you get a random display handle and can start chatting immediately. We never ask for your name, email, or phone number.',
+    a: 'No. You get a random name (change it anytime) and can start talking immediately. Optionally you can save your friends with Google so they survive clearing your browser — we never store your email.',
   },
   {
     q: 'Are my conversations saved anywhere?',
-    a: 'No. Messages are relayed in real time between you and your match and are not stored in any database. When the chat ends, it is gone.',
+    a: 'Voice is never recorded. Random chats are relayed live and never stored. Messages between friends are kept for 14 days so they reach your friend when they come online, then deleted.',
   },
   {
-    q: 'How does voice chat work? Is there video?',
-    a: 'Voice calls are peer-to-peer using WebRTC, so audio streams directly between you and your match. There is no video on Voxly — it is voice and text only.',
+    q: 'Can I talk to the same person again?',
+    a: 'Yes — tap “Add friend” during the chat. If they add you too, you can message each other and call them any time they are online.',
   },
   {
     q: 'What if someone is being inappropriate?',
-    a: 'Hit Skip to instantly disconnect, and use the Report button to flag them. Reports are reviewed and repeat offenders are blocked.',
+    a: 'Tap Skip, Block or Report. Reports are anonymous, you are never matched with that person again, and people reported by several users are banned automatically.',
   },
   {
     q: 'Can I choose who I get matched with?',
-    a: 'You can filter by country and add interest tags. We prioritize matches who share your interests, falling back to anyone compatible so you never wait long.',
+    a: 'Add interests (#music, #cricket…) to meet people like you, choose who to talk to (everyone, females or males), and pick countries to include or skip.',
+  },
+  {
+    q: 'My internet dropped during a call — is it gone?',
+    a: 'No. Voxly reconnects automatically and puts you back into the same call if you return within a few seconds, even after a page refresh.',
   },
 ]
 

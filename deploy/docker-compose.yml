@@ -1,0 +1,93 @@
+# Voxly backend on ONE small VM (e.g. Oracle Cloud Always Free):
+#   voice  = realtime server (matchmaking, signaling, chat, friends)
+#   caddy  = HTTPS + WebSocket proxy with automatic Let's Encrypt certificates
+#   coturn = TURN relay so calls connect even on strict mobile / office networks
+#
+# Usage (from this folder):
+#   cp .env.example .env && nano .env        # domain + secrets
+#   docker compose up -d --build
+#
+# Optional: also serve the Next.js website from this VM instead of Vercel:
+#   docker compose --profile web up -d --build   (and uncomment the web block in Caddyfile)
+name: voxly
+
+services:
+  voice:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      PORT: "8787"
+      TRUST_PROXY: "1"
+      CLIENT_IP_HEADER: x-forwarded-for
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?set ALLOWED_ORIGINS in .env}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      TURN_URLS: turn:${VOICE_DOMAIN}:3478?transport=udp,turn:${VOICE_DOMAIN}:3478?transport=tcp
+      TURN_SECRET: ${TURN_SECRET:?set TURN_SECRET in .env}
+      CF_TURN_KEY_ID: ${CF_TURN_KEY_ID:-}
+      CF_TURN_API_TOKEN: ${CF_TURN_API_TOKEN:-}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - voice-data:/data
+    expose:
+      - "8787"
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [voice]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      VOICE_DOMAIN: ${VOICE_DOMAIN:?set VOICE_DOMAIN in .env}
+      WEB_DOMAIN: ${WEB_DOMAIN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  coturn:
+    image: coturn/coturn:4.6
+    restart: unless-stopped
+    # Host networking: TURN needs a large UDP port range and the real public IP.
+    network_mode: host
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --static-auth-secret=${TURN_SECRET}
+      - --realm=${VOICE_DOMAIN}
+      # Bind ONLY the VM's own interface address. Without this coturn also
+      # relays on Docker bridge addresses (172.17.x) that nobody can reach.
+      - --listening-ip=${RELAY_IP:?set RELAY_IP in .env}
+      - --relay-ip=${RELAY_IP}
+      # Tell clients the public address that maps to RELAY_IP (1:1 NAT clouds).
+      - --external-ip=${PUBLIC_IP:?set PUBLIC_IP in .env}/${RELAY_IP}
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+
+  web:
+    profiles: ["web"]
+    build:
+      context: ..
+      dockerfile: Dockerfile.web
+      args:
+        NEXT_PUBLIC_VOICE_SERVER_URL: https://${VOICE_DOMAIN}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    restart: unless-stopped
+    expose:
+      - "3000"
+
+volumes:
+  voice-data:
+  caddy-data:
+  caddy-config:

@@ -7,9 +7,15 @@ __v0_jsx-dev-runtime.ts
 .vercel/
 
 # Environment variables
+.env
 .env*.local
 
-# Common ignores
+# Build output / generated
 node_modules
 .next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
 .DS_Store

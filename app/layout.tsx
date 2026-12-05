@@ -19,7 +19,14 @@ export const metadata: Metadata = {
   title: 'Voxly — Talk to Strangers | Random Voice & Text Chat',
   description:
     'Meet new people around the world with Voxly. Free anonymous random voice and text chat with strangers. Filter by country and interests. No signup required.',
-  generator: 'v0.app',
+  icons: {
+    icon: [
+      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
+      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/apple-icon.png',
+  },
 }
 
 export const viewport: Viewport = {
@@ -36,7 +43,8 @@ export default function RootLayout({
     <html lang="en" className={`bg-background ${archivo.variable} ${plexMono.variable}`}>
       <body className="antialiased">
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {/* Vercel Web Analytics only exists on Vercel; elsewhere its script 404s. */}
+        {process.env.VERCEL === '1' && <Analytics />}
       </body>
     </html>
   )
