@@ -41,16 +41,24 @@ function subscribe(fn: (n: number | null) => void) {
   }
 }
 
-export function OnlineCounter({ className }: { className?: string }) {
+/** Below this the counter just says "Live now" (a tiny number tells a new visitor nothing). */
+const SHOW_COUNT_FROM = 10
+
+export function useOnlineCount(): number | null {
   const [count, setCount] = useState<number | null>(current)
   useEffect(() => subscribe(setCount), [])
+  return count
+}
+
+export function OnlineCounter({ className, label = 'online' }: { className?: string; label?: string }) {
+  const count = useOnlineCount()
   return (
     <span className={className}>
-      <span className="relative flex size-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+      <span className="relative flex size-2 shrink-0">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75 motion-reduce:hidden" />
         <span className="relative inline-flex size-2 rounded-full bg-success" />
       </span>
-      {count === null ? 'Live now' : `${count} ${count === 1 ? 'person' : 'people'} online`}
+      {count === null || count < SHOW_COUNT_FROM ? 'Live now' : `${count.toLocaleString('en-IN')} people ${label}`}
     </span>
   )
 }

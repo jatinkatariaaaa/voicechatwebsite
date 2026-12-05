@@ -37,9 +37,13 @@ function useElapsed(since: number, running: boolean) {
 
 function Bars({ level, label }: { level: number; label: string }) {
   return (
-    <span className="flex h-4 items-end gap-0.5" aria-label={label} role="img">
+    <span className="flex h-5 items-end gap-[3px]" aria-label={label} role="img">
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={cn('w-1 rounded-sm', i <= level ? 'bg-primary' : 'bg-border')} style={{ height: `${i * 3 + 1}px` }} />
+        <span
+          key={i}
+          className={cn('w-[4px] rounded-full transition-colors', i <= level ? 'bg-white' : 'bg-white/25')}
+          style={{ height: `${i * 3.5 + 2}px` }}
+        />
       ))}
     </span>
   )
@@ -66,65 +70,80 @@ function VoiceBar({ room, voice }: { room: RoomState; voice: VoiceUi }) {
               : 'Voice off'
 
   return (
-    <div className="flex flex-col gap-2 border-b border-border bg-secondary/40 px-4 py-2.5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            className={cn(
-              'flex size-8 shrink-0 items-center justify-center rounded-full',
-              voice.status === 'connected' ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground',
-            )}
-            aria-hidden="true"
-          >
-            {voice.status === 'connecting' || voice.status === 'reconnecting' || voice.status === 'mic' ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : voice.status === 'failed' ? (
-              <PhoneOff className="size-4" />
-            ) : (
-              <Volume2 className="size-4" />
-            )}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm" role="status" aria-live="polite" data-testid="voice-status" data-status={voice.status}>
-              {label}
-            </p>
-            <p className="font-mono text-[11px] text-muted-foreground">
-              {formatDuration(elapsed)}
-              {voice.relay && ' · relay'}
-            </p>
+    <div className="px-3 pt-3 sm:px-4">
+      <div
+        className={cn(
+          'flex flex-col gap-3 rounded-3xl p-3.5 text-white shadow-soft transition-colors sm:p-4',
+          voice.status === 'failed'
+            ? 'bg-[linear-gradient(135deg,oklch(0.5_0.17_25),oklch(0.38_0.12_25))]'
+            : 'bg-[linear-gradient(135deg,oklch(0.52_0.2_264),oklch(0.3_0.11_266))]',
+        )}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className={cn(
+                'flex size-10 shrink-0 items-center justify-center rounded-full',
+                voice.status === 'connected' ? 'bg-white text-primary' : 'bg-white/15 text-white',
+              )}
+              aria-hidden="true"
+            >
+              {voice.status === 'connecting' || voice.status === 'reconnecting' || voice.status === 'mic' ? (
+                <Loader2 className="size-[1.1rem] animate-spin" />
+              ) : voice.status === 'failed' ? (
+                <PhoneOff className="size-[1.1rem]" />
+              ) : (
+                <Volume2 className="size-[1.1rem]" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p
+                className="truncate font-semibold"
+                role="status"
+                aria-live="polite"
+                data-testid="voice-status"
+                data-status={voice.status}
+              >
+                {label}
+              </p>
+              <p className="text-xs font-medium tabular-nums text-white/70">
+                {formatDuration(elapsed)}
+                {voice.relay && ' · relay'}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="hidden items-center gap-2 sm:flex">
+              <span className="text-[0.68rem] font-semibold uppercase tracking-wider text-white/60">You</span>
+              <Bars level={voice.micLevel} label="Your mic level" />
+              <span className="ml-1.5 text-[0.68rem] font-semibold uppercase tracking-wider text-white/60">Them</span>
+              <Bars level={voice.peerLevel} label="Partner level" />
+            </span>
+            <button
+              type="button"
+              onClick={() => vox.setMuted(!voice.muted)}
+              disabled={room.ended !== null}
+              aria-pressed={voice.muted}
+              className={cn(
+                'inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors',
+                voice.muted ? 'bg-white text-destructive' : 'bg-white/15 text-white ring-1 ring-white/20 hover:bg-white/25',
+              )}
+            >
+              {voice.muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+              {voice.muted ? 'Unmute' : 'Mute'}
+            </button>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="hidden items-center gap-1.5 sm:flex">
-            <span className="font-mono text-[10px] text-muted-foreground">YOU</span>
-            <Bars level={voice.micLevel} label="Your mic level" />
-            <span className="ml-2 font-mono text-[10px] text-muted-foreground">THEM</span>
-            <Bars level={voice.peerLevel} label="Partner level" />
-          </span>
+        {voice.needsAudioUnlock && (
           <button
             type="button"
-            onClick={() => vox.setMuted(!voice.muted)}
-            disabled={room.ended !== null}
-            aria-pressed={voice.muted}
-            className={cn(
-              'inline-flex h-9 items-center gap-1.5 px-3 text-sm',
-              voice.muted ? 'bg-destructive text-white' : 'border border-border bg-card hover:bg-secondary',
-            )}
+            onClick={() => vox.unlockAudio()}
+            className="flex h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-primary"
           >
-            {voice.muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-            {voice.muted ? 'Unmute' : 'Mute'}
+            <Volume2 className="size-4" /> Tap to hear {peer}
           </button>
-        </div>
+        )}
       </div>
-      {voice.needsAudioUnlock && (
-        <button
-          type="button"
-          onClick={() => vox.unlockAudio()}
-          className="flex items-center justify-center gap-2 bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
-        >
-          <Volume2 className="size-4" /> Tap to hear {peer}
-        </button>
-      )}
     </div>
   )
 }
@@ -142,112 +161,103 @@ export function RoomView() {
   const ended = room.ended !== null
   const isTextRoom = info.mode === 'text'
 
+  const chip =
+    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:border-foreground/20 disabled:opacity-50'
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col" data-testid="room" data-room-id={info.id}>
+    <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col" data-testid="room" data-room-id={info.id}>
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-border/80 px-3 py-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <Avatar name={peer.name} />
+          <Avatar name={peer.name} className="size-12 text-base" />
           <div className="min-w-0">
-            <p className="truncate font-semibold leading-tight" data-testid="peer-name">
+            <p className="truncate font-heading text-lg font-bold leading-tight" data-testid="peer-name">
               {peer.name} <Flag code={peer.country} />
-              {info.isFriend && <span className="ml-1.5 align-middle font-mono text-[10px] uppercase text-primary">friend</span>}
+              {info.isFriend && (
+                <span className="ml-1.5 inline-flex rounded-full bg-secondary px-2 py-0.5 align-middle font-sans text-[0.7rem] font-semibold text-secondary-foreground">
+                  friend
+                </span>
+              )}
             </p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate text-sm text-muted-foreground">
               {[countryName(peer.country), genderLabel(peer.gender)].filter(Boolean).join(' · ')}
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => vox.next()}
-            className="inline-flex h-9 items-center gap-1.5 bg-primary px-3 text-sm font-semibold text-primary-foreground"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary pl-4 pr-5 text-sm font-semibold text-primary-foreground shadow-[0_6px_16px_-8px_var(--primary)] transition-colors hover:bg-[oklch(0.5_0.215_264)]"
             data-testid="next"
           >
             <SkipForward className="size-4" aria-hidden="true" />
-            {ended ? 'Next' : 'Skip'}
+            Next
           </button>
           <button
             type="button"
             onClick={() => vox.endChat()}
-            className="flex size-9 items-center justify-center border border-border hover:bg-secondary"
+            className="flex size-11 items-center justify-center rounded-full border border-border bg-card transition-colors hover:border-destructive/40 hover:text-destructive"
             aria-label="End chat"
             title="End chat"
           >
-            <X className="size-4" />
+            <X className="size-[1.1rem]" />
           </button>
         </div>
       </div>
 
       {/* Shared interests + actions */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-card px-3 py-2">
+      <div className="border-b border-border/80 px-3 py-2.5 sm:px-4">
         {info.shared.length > 0 && (
-          <span className="mr-1 text-xs text-muted-foreground">
-            You both like{' '}
+          <p className="mb-2 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+            You both like
             {info.shared.map((s) => (
-              <span key={s} className="mr-1 font-mono text-primary">
+              <span key={s} className="rounded-full bg-sun/25 px-2.5 py-0.5 text-sm font-semibold text-foreground">
                 #{s}
               </span>
             ))}
-          </span>
+          </p>
         )}
-        <div className="ml-auto flex flex-wrap gap-1.5">
+        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none] sm:-mx-4 sm:px-4 [&::-webkit-scrollbar]:hidden">
           {!ended && room.friendReq !== 'friends' && (
             <button
               type="button"
               onClick={() => vox.addFriend()}
               disabled={room.friendReq === 'sent'}
-              className="inline-flex h-8 items-center gap-1 border border-border px-2.5 text-xs hover:bg-secondary disabled:opacity-50"
+              className={cn(chip, room.friendReq === 'received' && 'border-primary bg-primary text-primary-foreground hover:border-primary')}
               data-testid="add-friend"
             >
-              {room.friendReq === 'received' ? <UserCheck className="size-3.5" /> : <UserPlus className="size-3.5" />}
+              {room.friendReq === 'received' ? <UserCheck className="size-4" /> : <UserPlus className="size-4" />}
               {room.friendReq === 'sent' ? 'Request sent' : room.friendReq === 'received' ? 'Accept friend' : 'Add friend'}
             </button>
           )}
           {isTextRoom && !ended && !info.voice && room.callReq !== 'out' && (
-            <button
-              type="button"
-              onClick={() => void vox.requestCall()}
-              className="inline-flex h-8 items-center gap-1 border border-border px-2.5 text-xs hover:bg-secondary"
-            >
-              <Phone className="size-3.5" /> Voice call
+            <button type="button" onClick={() => void vox.requestCall()} className={chip}>
+              <Phone className="size-4" /> Voice call
             </button>
           )}
           {isTextRoom && info.voice && !ended && (
-            <button
-              type="button"
-              onClick={() => vox.stopCall()}
-              className="inline-flex h-8 items-center gap-1 border border-border px-2.5 text-xs hover:bg-secondary"
-            >
-              <PhoneOff className="size-3.5" /> Hang up
+            <button type="button" onClick={() => vox.stopCall()} className={chip}>
+              <PhoneOff className="size-4" /> Hang up
             </button>
           )}
           {!ended && !room.game?.status.match(/invited|playing/) && (
-            <button
-              type="button"
-              onClick={() => vox.game('invite')}
-              className="inline-flex h-8 items-center gap-1 border border-border px-2.5 text-xs hover:bg-secondary"
-            >
-              <Gamepad2 className="size-3.5" /> Tic-tac-toe
+            <button type="button" onClick={() => vox.game('invite')} className={chip}>
+              <Gamepad2 className="size-4" /> Tic-tac-toe
             </button>
           )}
           {!room.reported && (
             <button
               type="button"
               onClick={() => setReporting(true)}
-              className="inline-flex h-8 items-center gap-1 border border-border px-2.5 text-xs text-destructive hover:bg-destructive/10"
+              className={cn(chip, 'text-destructive hover:border-destructive/40')}
             >
-              <FlagIcon className="size-3.5" /> Report
+              <FlagIcon className="size-4" /> Report
             </button>
           )}
           {!ended && (
-            <button
-              type="button"
-              onClick={() => vox.blockPeer()}
-              className="inline-flex h-8 items-center gap-1 border border-border px-2.5 text-xs hover:bg-secondary"
-            >
-              <Ban className="size-3.5" /> Block
+            <button type="button" onClick={() => vox.blockPeer()} className={chip}>
+              <Ban className="size-4" /> Block
             </button>
           )}
         </div>
@@ -256,13 +266,21 @@ export function RoomView() {
       {info.voice && !ended && <VoiceBar room={room} voice={voice} />}
 
       {room.callReq === 'in' && !ended && (
-        <div className="flex items-center justify-between gap-2 border-b border-border bg-primary/10 px-4 py-2 text-sm">
-          <span>{peer.name} wants to start a voice call</span>
-          <span className="flex gap-1.5">
-            <button type="button" className="bg-primary px-3 py-1 text-xs text-primary-foreground" onClick={() => void vox.answerCall(true)}>
+        <div className="mx-3 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-secondary px-4 py-3 text-sm sm:mx-4">
+          <span className="font-medium text-secondary-foreground">{peer.name} wants to start a voice call</span>
+          <span className="flex gap-2">
+            <button
+              type="button"
+              className="h-9 rounded-full bg-primary px-4 font-semibold text-primary-foreground"
+              onClick={() => void vox.answerCall(true)}
+            >
               Accept
             </button>
-            <button type="button" className="border border-border px-3 py-1 text-xs" onClick={() => void vox.answerCall(false)}>
+            <button
+              type="button"
+              className="h-9 rounded-full border border-border bg-card px-4 font-semibold"
+              onClick={() => void vox.answerCall(false)}
+            >
               Decline
             </button>
           </span>
@@ -272,8 +290,11 @@ export function RoomView() {
       {room.game && <TicTacToe game={room.game} peerName={peer.name} ended={ended} />}
 
       {ended && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/60 px-4 py-2.5 text-sm" data-testid="ended">
-          <span>
+        <div
+          className="mx-3 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-soft sm:mx-4"
+          data-testid="ended"
+        >
+          <span className="font-medium">
             {room.ended === 'skip'
               ? `${peer.name} skipped.`
               : room.ended === 'disconnect'
@@ -281,15 +302,25 @@ export function RoomView() {
                 : room.ended === 'self'
                   ? 'Chat ended.'
                   : `${peer.name} left.`}
-            {autoNext && info.mode === 'voice' && info.kind === 'random' && room.ended !== 'self' && ' Finding someone new…'}
+            {autoNext && info.mode === 'voice' && info.kind === 'random' && room.ended !== 'self' && (
+              <span className="text-muted-foreground"> Finding someone new…</span>
+            )}
           </span>
-          <span className="flex gap-1.5">
+          <span className="flex gap-2">
             {!room.reported && room.ended !== 'self' && (
-              <button type="button" className="border border-border px-3 py-1 text-xs" onClick={() => setReporting(true)}>
+              <button
+                type="button"
+                className="h-9 rounded-full border border-border px-4 font-semibold text-destructive"
+                onClick={() => setReporting(true)}
+              >
                 Report
               </button>
             )}
-            <button type="button" className="bg-primary px-3 py-1 text-xs text-primary-foreground" onClick={() => vox.next()}>
+            <button
+              type="button"
+              className="h-9 rounded-full bg-primary px-4 font-semibold text-primary-foreground"
+              onClick={() => vox.next()}
+            >
               New chat
             </button>
           </span>

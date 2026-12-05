@@ -678,6 +678,77 @@ describe('http', () => {
     const reports = (await (await fetch(srv.url + '/admin/reports', { headers: auth })).json()) as { reports: unknown[] }
     assert.ok(Array.isArray(reports.reports))
   })
+
+  it('contact form: validates, stores, rate-limits, and the owner can read and manage messages', async () => {
+    await srv.close()
+    cleanupDir(srv.dataDir)
+    const site = 'https://voxly.example'
+    srv = await makeServer({ adminToken: 'admin-secret-token', allowedOrigins: [site] })
+    const send = (body: unknown, origin = site) =>
+      fetch(srv.url + '/contact', {
+        method: 'POST',
+        headers: { Origin: origin, 'Content-Type': 'application/json' },
+        body: typeof body === 'string' ? body : JSON.stringify(body),
+      })
+    const good = {
+      name: '  Asha  ',
+      email: 'asha@example.com',
+      topic: 'feedback',
+      message: 'Love the voice quality!\r\nCould you add a dark mode?',
+      voxlyId: 'abcdefghijklmnop1234',
+    }
+
+    // Other websites cannot post; broken or invalid input is rejected with the field name.
+    assert.equal((await send(good, 'https://evil.example')).status, 403)
+    assert.equal((await send('{nope')).status, 400)
+    const bad = await send({ ...good, email: 'not-an-email' })
+    assert.equal(bad.status, 400)
+    assert.equal(((await bad.json()) as { field: string }).field, 'email')
+    assert.equal((await send({ ...good, topic: 'free-money' })).status, 400)
+    assert.equal((await send({ ...good, message: 'hi' })).status, 400)
+    assert.equal((await send({ ...good, message: 'x'.repeat(4001) })).status, 400)
+
+    // Accepted, with CORS for the website; the honeypot "succeeds" but stores nothing.
+    const ok = await send(good)
+    assert.equal(ok.status, 200)
+    assert.equal(ok.headers.get('access-control-allow-origin'), site)
+    assert.equal((await send({ ...good, website: 'http://spam.example' })).status, 200)
+
+    const auth = { Authorization: 'Bearer admin-secret-token', Origin: site }
+    assert.equal((await fetch(srv.url + '/admin/contact')).status, 401)
+    const denied = await fetch(srv.url + '/admin/contact', { headers: { Origin: site } })
+    assert.equal(denied.status, 401)
+    assert.equal(denied.headers.get('access-control-allow-origin'), site, 'the dashboard can read auth errors')
+    const list = async () => {
+      const res = await fetch(srv.url + '/admin/contact', { headers: auth })
+      assert.equal(res.headers.get('access-control-allow-origin'), site)
+      return ((await res.json()) as { messages: { id: number; name: string; message: string; voxly_id: string; handled_at: number | null }[] }).messages
+    }
+    const [msg, ...rest] = await list()
+    assert.equal(rest.length, 0, 'honeypot submissions are not stored')
+    assert.equal(msg.name, 'Asha')
+    assert.equal(msg.message, 'Love the voice quality!\nCould you add a dark mode?')
+    assert.equal(msg.voxly_id, 'abcdefghijklmnop1234')
+    assert.equal(msg.handled_at, null)
+    const stats = (await (await fetch(srv.url + '/admin/stats', { headers: auth })).json()) as { db: { contactsOpen: number } }
+    assert.equal(stats.db.contactsOpen, 1)
+
+    const post = (path: string, body: unknown) =>
+      fetch(srv.url + path, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    assert.equal((await post('/admin/contact/handled', { id: msg.id })).status, 200)
+    assert.ok((await list())[0].handled_at)
+    assert.equal((await post('/admin/contact/handled', { id: msg.id, handled: false })).status, 200)
+    assert.equal((await list())[0].handled_at, null)
+    assert.equal((await post('/admin/contact/delete', { id: msg.id })).status, 200)
+    assert.equal((await post('/admin/contact/delete', { id: msg.id })).status, 404)
+    assert.equal((await post('/admin/contact/delete', { id: 'x' })).status, 400)
+    assert.equal((await list()).length, 0)
+
+    // One network gets a handful of messages per hour.
+    let limited = 0
+    for (let i = 0; i < 8; i++) if ((await send(good)).status === 429) limited++
+    assert.equal(limited, 3, '1 earlier + 5 more allowed, then rate limited')
+  })
 })
 
 describe('restart', () => {

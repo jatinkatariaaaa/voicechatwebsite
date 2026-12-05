@@ -10,7 +10,7 @@ const TIPS = [
   'Never share personal info like your address or passwords.',
   'Not vibing? Hit Next anytime.',
   'Liked the chat? Tap Add friend to talk again later.',
-  'Report anyone who breaks the rules — it really helps.',
+  'Report anyone who breaks the rules. It really helps.',
 ]
 
 export function MatchingScreen() {
@@ -33,28 +33,38 @@ export function MatchingScreen() {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-8 px-4 py-8 text-center">
-      <div className="relative flex size-32 items-center justify-center" aria-hidden="true">
-        <span className="absolute inset-0 animate-ping rounded-full bg-primary/20 [animation-duration:2s]" />
-        <span className="absolute inset-4 animate-ping rounded-full bg-primary/25 [animation-delay:0.4s] [animation-duration:2s]" />
-        <span className="flex size-16 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
-          {seconds}
+      <div className="relative flex size-44 items-center justify-center" aria-hidden="true">
+        <span className="absolute inset-0 rounded-full border border-primary/10" />
+        <span className="absolute inset-5 rounded-full border border-primary/15" />
+        <span className="absolute inset-10 animate-ping rounded-full bg-primary/15 [animation-duration:2.2s] motion-reduce:hidden" />
+        <span className="relative flex size-20 flex-col items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_30px_-10px_var(--primary)]">
+          <span className="font-heading text-2xl font-extrabold leading-none tabular-nums">{seconds}</span>
+          <span className="mt-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-primary-foreground/75">sec</span>
         </span>
       </div>
       <div>
-        <h1 className="text-xl font-bold" role="status" aria-live="polite">
+        <h1 className="text-2xl font-extrabold tracking-tight" role="status" aria-live="polite">
           Finding you a {prefs.mode} partner…
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{filters.join(' · ')}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+          {filters.map((f) => (
+            <span key={f} className="rounded-full border border-border bg-card px-3 py-1 text-sm font-medium text-muted-foreground">
+              {f}
+            </span>
+          ))}
+        </div>
         {seconds > 20 && (prefs.countries.length > 0 || prefs.wantGender !== 'any') && (
-          <p className="mt-2 text-xs text-muted-foreground">Filters make matching slower. Remove some to meet people faster.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Filters make matching slower. Remove some to meet people faster.</p>
         )}
-        {online > 0 && <p className="mt-1 font-mono text-xs text-muted-foreground">{online} online now</p>}
+        {online > 0 && <p className="mt-2 text-sm font-medium text-muted-foreground">{online} online now</p>}
       </div>
-      <p className="min-h-10 text-sm text-muted-foreground">{TIPS[Math.floor(seconds / 5) % TIPS.length]}</p>
+      <p className="min-h-12 max-w-xs rounded-2xl bg-secondary/70 px-4 py-3 text-sm leading-relaxed text-secondary-foreground">
+        {TIPS[Math.floor(seconds / 5) % TIPS.length]}
+      </p>
       <button
         type="button"
         onClick={() => getVox().cancelSearch()}
-        className="inline-flex h-10 items-center gap-1.5 border border-border bg-card px-4 text-sm hover:bg-secondary"
+        className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold shadow-soft transition-colors hover:border-foreground/20"
       >
         <X className="size-4" aria-hidden="true" />
         Cancel

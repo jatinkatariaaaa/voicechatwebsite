@@ -25,6 +25,7 @@ import {
   normalizeInterests,
   randomName,
 } from '../../shared/validate'
+import type { ContactInput } from '../../shared/contact'
 import type { Tokens } from './auth'
 import type { Config } from './config'
 import type { Store, UserRow } from './db'
@@ -1094,6 +1095,27 @@ export class Hub {
     if (row?.ip_hash) this.db.unbanIp(row.ip_hash)
   }
 
+  /* ---------------- contact form ---------------- */
+
+  /** Stores a validated contact-form message. Only a keyed hash of the network is kept. */
+  submitContact(input: ContactInput, ipKeyStr: string): number {
+    const id = this.db.addContact({ ...input, ipHash: this.tokens.ipHash(ipKeyStr), now: Date.now() })
+    this.log.info('contact message received', { id, topic: input.topic })
+    return id
+  }
+
+  contactMessages(limit: number) {
+    return this.db.contactList(limit)
+  }
+
+  setContactHandled(id: number, handled: boolean): boolean {
+    return this.db.contactHandled(id, handled ? Date.now() : null)
+  }
+
+  deleteContact(id: number): boolean {
+    return this.db.deleteContact(id)
+  }
+
   recentReports(limit: number) {
     return this.db.recentReports(limit)
   }
@@ -1570,6 +1592,7 @@ export class Hub {
       reportMs: 30 * DAY,
       userMs: 365 * DAY,
       casualUserMs: 30 * DAY,
+      contactMs: 90 * DAY,
     })
     const images = this.images.cleanup()
     this.log.info('storage cleanup', { ...deleted, images })
