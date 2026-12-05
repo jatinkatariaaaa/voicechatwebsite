@@ -105,7 +105,14 @@ ensure_docker() {
     log "Docker already installed"
   else
     log "Installing Docker (takes a minute)"
-    curl -fsSL https://get.docker.com | sh
+    if ! curl -fsSL https://get.docker.com | sh; then
+      # get.docker.com also asks for plugins that older releases (e.g. Ubuntu
+      # 20.04) do not have; its apt repository is set up by now, so install
+      # just what we need from it.
+      log "Retrying the Docker install without the optional plugins"
+      apt_get update >/dev/null
+      apt_get install docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin
+    fi
   fi
   systemctl enable --now docker >/dev/null 2>&1 || true
 }
@@ -190,6 +197,11 @@ main() {
   export DEBIAN_FRONTEND=noninteractive
 
   log "Starting Voxly setup ($(date -u))"
+  # shellcheck disable=SC1091
+  . /etc/os-release
+  if [ "${ID:-}" = "ubuntu" ] && [ "${VERSION_ID%%.*}" -lt 22 ]; then
+    log "WARNING: Ubuntu ${VERSION_ID} no longer gets security updates. It works, but Ubuntu 24.04 is recommended."
+  fi
   log "Installing basics"
   apt_get update >/dev/null
   apt_get install ca-certificates curl git openssl >/dev/null
