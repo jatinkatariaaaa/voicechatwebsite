@@ -32,6 +32,17 @@ export interface RequestRow {
   at: number
 }
 
+export interface ContactRow {
+  id: number
+  name: string
+  email: string
+  topic: string
+  message: string
+  voxly_id: string
+  created_at: number
+  handled_at: number | null
+}
+
 export interface ReportRow {
   id: number
   reporter_id: string
@@ -116,6 +127,20 @@ CREATE TABLE IF NOT EXISTS ip_bans (
   ip_hash TEXT PRIMARY KEY,
   until INTEGER NOT NULL
 ) WITHOUT ROWID;
+
+-- Messages sent through the website's contact form (deleted after 90 days).
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL,
+  topic TEXT NOT NULL,
+  message TEXT NOT NULL,
+  voxly_id TEXT NOT NULL DEFAULT '',
+  ip_hash TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  handled_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS contact_created ON contact_messages(created_at);
 
 -- Snapshot of chats in progress so a server restart / deploy does not drop
 -- them: members simply reconnect into the same room.
@@ -246,6 +271,19 @@ export class Store {
          ON CONFLICT(ip_hash) DO UPDATE SET until = MAX(until, excluded.until)`,
     )
     p('ipBanDel', 'DELETE FROM ip_bans WHERE ip_hash = ?')
+
+    p(
+      'contactAdd',
+      `INSERT INTO contact_messages (name, email, topic, message, voxly_id, ip_hash, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+    )
+    p(
+      'contactList',
+      `SELECT id, name, email, topic, message, voxly_id, created_at, handled_at
+         FROM contact_messages ORDER BY id DESC LIMIT ?`,
+    )
+    p('contactHandled', 'UPDATE contact_messages SET handled_at = ? WHERE id = ?')
+    p('contactDel', 'DELETE FROM contact_messages WHERE id = ?')
 
     p(
       'liveSave',
@@ -459,6 +497,41 @@ export class Store {
     this.s.ipBanDel.run(ipHash)
   }
 
+  /* ---------------- contact form ---------------- */
+
+  addContact(c: {
+    name: string
+    email: string
+    topic: string
+    message: string
+    voxlyId: string
+    ipHash: string
+    now: number
+  }): number {
+    const row = this.s.contactAdd.get(c.name, c.email, c.topic, c.message, c.voxlyId, c.ipHash, c.now) as {
+      id: number
+    }
+    return Number(row.id)
+  }
+
+  contactList(limit: number): ContactRow[] {
+    return (this.s.contactList.all(limit) as unknown as ContactRow[]).map((r) => ({
+      ...r,
+      id: Number(r.id),
+      created_at: Number(r.created_at),
+      handled_at: r.handled_at === null ? null : Number(r.handled_at),
+    }))
+  }
+
+  /** Marks a contact message handled (`at` = time) or open again (`at` = null). */
+  contactHandled(id: number, at: number | null): boolean {
+    return Number(this.s.contactHandled.run(at, id).changes) > 0
+  }
+
+  deleteContact(id: number): boolean {
+    return Number(this.s.contactDel.run(id).changes) > 0
+  }
+
   /* ---------------- live rooms ---------------- */
 
   saveLiveRoom(id: string, data: unknown, createdAt: number) {
@@ -488,7 +561,15 @@ export class Store {
 
   cleanup(
     now: number,
-    opts: { messageMs: number; requestMs: number; friendMs: number; reportMs: number; userMs: number; casualUserMs: number },
+    opts: {
+      messageMs: number
+      requestMs: number
+      friendMs: number
+      reportMs: number
+      userMs: number
+      casualUserMs: number
+      contactMs: number
+    },
   ) {
     const run = (sql: string, ...args: number[]) => Number(this.db.prepare(sql).run(...args).changes)
     return {
@@ -508,6 +589,7 @@ export class Store {
           now,
         ),
       ipBans: run('DELETE FROM ip_bans WHERE until < ?', now),
+      contacts: run('DELETE FROM contact_messages WHERE created_at < ?', now - opts.contactMs),
     }
   }
 
@@ -519,6 +601,8 @@ export class Store {
       messages: one('SELECT COUNT(*) AS n FROM messages'),
       reports: one('SELECT COUNT(*) AS n FROM reports'),
       banned: one(`SELECT COUNT(*) AS n FROM users WHERE banned_until > ${Date.now()}`),
+      contacts: one('SELECT COUNT(*) AS n FROM contact_messages'),
+      contactsOpen: one('SELECT COUNT(*) AS n FROM contact_messages WHERE handled_at IS NULL'),
     }
   }
 

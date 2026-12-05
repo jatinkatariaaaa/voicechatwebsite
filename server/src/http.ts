@@ -1,11 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { checkContact } from '../../shared/contact'
 import { LIMITS } from '../../shared/protocol'
 import type { Config } from './config'
 import { imageIsUnsafe } from './external'
 import type { Hub } from './hub'
 import { sniffImage, type ImageStore } from './images'
 import { errInfo, type Logger } from './log'
-import { safeEqual } from './util'
+import { WindowCounter, ipKey, safeEqual } from './util'
 
 export interface HttpDeps {
   cfg: Config
@@ -16,6 +17,30 @@ export interface HttpDeps {
 }
 
 const DM_IMAGE_TTL_DAYS = 14
+const HOUR = 3600_000
+
+/** Contact form budget: per network, and for the whole site (a flood must not fill the disk). */
+const CONTACT_PER_IP_PER_HOUR = 6
+const CONTACT_PER_DAY = 500
+const CONTACT_BODY_MAX = 16 * 1024
+
+/**
+ * Client IP for rate limits and bans. Only one configured header is trusted,
+ * so a visitor cannot spoof their IP by sending other proxy headers.
+ */
+export function clientIp(req: IncomingMessage, trustProxy: boolean, header: string): string {
+  if (trustProxy) {
+    const raw = req.headers[header]
+    const value = Array.isArray(raw) ? raw[raw.length - 1] : raw
+    if (typeof value === 'string' && value.trim()) {
+      // X-Forwarded-For: the right-most entry was added by our own proxy.
+      const parts = value.split(',').map((p) => p.trim()).filter(Boolean)
+      const ip = header === 'x-forwarded-for' ? parts[parts.length - 1] : parts[0]
+      if (ip) return ip
+    }
+  }
+  return req.socket.remoteAddress ?? 'unknown'
+}
 
 export function originAllowed(cfg: Config, origin: string | undefined): boolean {
   if (cfg.allowedOrigins.includes('*')) return true
@@ -71,19 +96,37 @@ function readBody(req: IncomingMessage, limit: number): Promise<Buffer | null> {
   })
 }
 
+async function readJson(req: IncomingMessage, limit: number): Promise<Record<string, unknown> | 'too_large' | 'bad_json'> {
+  const raw = await readBody(req, limit)
+  if (!raw) return 'too_large'
+  try {
+    const value: unknown = JSON.parse(raw.toString('utf8') || '{}')
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : 'bad_json'
+  } catch {
+    return 'bad_json'
+  }
+}
+
 /**
- * Plain `node:http` routing (no framework needed for five endpoints):
- *   GET  /health          liveness probe
- *   GET  /stats           public counters for the landing page (CORS *)
- *   POST /upload          image for the current chat or a friend DM
- *   GET  /i/:id           serve an uploaded image
- *   GET  /admin/stats     \
- *   GET  /admin/reports    > require `Authorization: Bearer ADMIN_TOKEN`
- *   POST /admin/ban       /
- *   POST /admin/unban    /
+ * Plain `node:http` routing (no framework needed for a dozen endpoints):
+ *   GET  /health                 liveness probe
+ *   GET  /stats                  public counters for the website (CORS *)
+ *   POST /contact                website contact form (allowed origins only)
+ *   POST /upload                 image for the current chat or a friend DM
+ *   GET  /i/:id                  serve an uploaded image
+ *   GET  /admin/stats            \
+ *   GET  /admin/reports           |
+ *   POST /admin/ban               |
+ *   POST /admin/unban              > require `Authorization: Bearer ADMIN_TOKEN`
+ *   GET  /admin/contact           |
+ *   POST /admin/contact/handled   |
+ *   POST /admin/contact/delete   /
  */
 export function createHttpHandler({ cfg, hub, images, log, fetchImpl = fetch }: HttpDeps) {
   let statsCache: { at: number; body: unknown } | null = null
+  const contactPerIp = new WindowCounter(CONTACT_PER_IP_PER_HOUR, HOUR)
+  const contactPerDay = new WindowCounter(CONTACT_PER_DAY, 24 * HOUR)
+  let contactPrunedAt = Date.now()
 
   return async function handle(req: IncomingMessage, res: ServerResponse) {
     const url = new URL(req.url ?? '/', 'http://localhost')
@@ -118,6 +161,10 @@ export function createHttpHandler({ cfg, hub, images, log, fetchImpl = fetch }: 
         })
       }
 
+      if (url.pathname === '/contact' && req.method === 'POST') {
+        return await contact(req, res, cors)
+      }
+
       if (url.pathname === '/upload' && req.method === 'POST') {
         return await upload(req, res, cors)
       }
@@ -138,7 +185,7 @@ export function createHttpHandler({ cfg, hub, images, log, fetchImpl = fetch }: 
         return res.end(found.data)
       }
 
-      if (url.pathname.startsWith('/admin/')) return await admin(req, res, url)
+      if (url.pathname.startsWith('/admin/')) return await admin(req, res, url, cors)
 
       return json(res, 404, { error: 'not_found' }, cors)
     } catch (err) {
@@ -146,6 +193,31 @@ export function createHttpHandler({ cfg, hub, images, log, fetchImpl = fetch }: 
       if (!res.headersSent) json(res, 500, { error: 'internal' }, cors)
       else res.destroy()
     }
+  }
+
+  async function contact(req: IncomingMessage, res: ServerResponse, cors: Record<string, string>) {
+    if (!originAllowed(cfg, req.headers.origin)) return json(res, 403, { error: 'origin' }, cors)
+    const now = Date.now()
+    if (now - contactPrunedAt > 10 * 60_000) {
+      contactPerIp.prune()
+      contactPrunedAt = now
+    }
+    const body = await readJson(req, CONTACT_BODY_MAX)
+    if (body === 'too_large') return json(res, 413, { error: 'too_large' }, cors)
+    if (body === 'bad_json') return json(res, 400, { error: 'bad_json' }, cors)
+    // Honeypot: a field people never see. Bots fill it; pretend it worked.
+    if (typeof body.website === 'string' && body.website.trim()) return json(res, 200, { ok: true }, cors)
+
+    const checked = checkContact(body)
+    if (!checked.ok) {
+      return json(res, 400, { error: 'invalid', field: checked.field, message: checked.error }, cors)
+    }
+    const key = ipKey(clientIp(req, cfg.trustProxy, cfg.clientIpHeader))
+    if (!contactPerIp.hit(key) || !contactPerDay.hit('site')) {
+      return json(res, 429, { error: 'rate_limited' }, cors)
+    }
+    hub.submitContact(checked.value, key)
+    return json(res, 200, { ok: true }, cors)
   }
 
   async function upload(req: IncomingMessage, res: ServerResponse, cors: Record<string, string>) {
@@ -187,35 +259,50 @@ export function createHttpHandler({ cfg, hub, images, log, fetchImpl = fetch }: 
     return json(res, 200, { url: path, msg }, cors)
   }
 
-  async function admin(req: IncomingMessage, res: ServerResponse, url: URL) {
+  async function admin(req: IncomingMessage, res: ServerResponse, url: URL, cors: Record<string, string>) {
+    // The owner dashboard on the website calls these cross-origin, so every
+    // answer (errors included) carries the CORS headers for allowed origins.
+    const reply = (status: number, body: unknown) => json(res, status, body, cors)
     const auth = req.headers.authorization ?? ''
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
-    if (!cfg.adminToken || !token || !safeEqual(token, cfg.adminToken)) {
-      return json(res, 401, { error: 'auth' })
+    if (!cfg.adminToken || !token || !safeEqual(token, cfg.adminToken)) return reply(401, { error: 'auth' })
+
+    if (req.method === 'GET') {
+      const limit = (max: number, def: number) =>
+        Math.min(max, Math.max(1, Number(url.searchParams.get('limit') ?? def) || def))
+      if (url.pathname === '/admin/stats') return reply(200, hub.adminStats())
+      if (url.pathname === '/admin/reports') return reply(200, { reports: hub.recentReports(limit(500, 100)) })
+      if (url.pathname === '/admin/contact') return reply(200, { messages: hub.contactMessages(limit(500, 200)) })
+      return reply(404, { error: 'not_found' })
     }
-    if (url.pathname === '/admin/stats' && req.method === 'GET') return json(res, 200, hub.adminStats())
-    if (url.pathname === '/admin/reports' && req.method === 'GET') {
-      const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit') ?? 100) || 100))
-      return json(res, 200, { reports: hub.recentReports(limit) })
-    }
-    if (req.method === 'POST' && (url.pathname === '/admin/ban' || url.pathname === '/admin/unban')) {
-      const raw = await readBody(req, 4096)
-      let body: { userId?: unknown; hours?: unknown; reason?: unknown } = {}
-      try {
-        body = JSON.parse(raw?.toString() || '{}')
-      } catch {
-        return json(res, 400, { error: 'bad_json' })
-      }
-      if (typeof body.userId !== 'string' || !body.userId) return json(res, 400, { error: 'userId required' })
+    if (req.method !== 'POST') return reply(404, { error: 'not_found' })
+
+    const body = await readJson(req, 4096)
+    if (body === 'too_large') return reply(413, { error: 'too_large' })
+    if (body === 'bad_json') return reply(400, { error: 'bad_json' })
+
+    if (url.pathname === '/admin/ban' || url.pathname === '/admin/unban') {
+      if (typeof body.userId !== 'string' || !body.userId) return reply(400, { error: 'userId required' })
       if (url.pathname === '/admin/unban') {
         hub.unban(body.userId)
-        return json(res, 200, { ok: true })
+        return reply(200, { ok: true })
       }
       const hours = typeof body.hours === 'number' && body.hours > 0 ? body.hours : 24
       const reason = typeof body.reason === 'string' && body.reason ? body.reason.slice(0, 200) : 'Banned by a moderator'
-      hub.ban(body.userId, hours * 3600_000, reason)
-      return json(res, 200, { ok: true })
+      hub.ban(body.userId, hours * HOUR, reason)
+      return reply(200, { ok: true })
     }
-    return json(res, 404, { error: 'not_found' })
+
+    if (url.pathname === '/admin/contact/handled' || url.pathname === '/admin/contact/delete') {
+      const id = body.id
+      if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) return reply(400, { error: 'id required' })
+      const found =
+        url.pathname === '/admin/contact/delete'
+          ? hub.deleteContact(id)
+          : hub.setContactHandled(id, body.handled !== false)
+      return found ? reply(200, { ok: true }) : reply(404, { error: 'not_found' })
+    }
+
+    return reply(404, { error: 'not_found' })
   }
 }

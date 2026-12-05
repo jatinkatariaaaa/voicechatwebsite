@@ -46,7 +46,7 @@ export function GoogleSignIn({ onCredential }: { onCredential: (credential: stri
       .then(() => {
         if (cancelled || !ref.current || !window.google) return
         window.google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (r) => cb.current(r.credential) })
-        window.google.accounts.id.renderButton(ref.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular' })
+        window.google.accounts.id.renderButton(ref.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill' })
       })
       .catch(() => undefined)
     return () => {

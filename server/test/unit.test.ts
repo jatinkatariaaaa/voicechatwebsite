@@ -316,7 +316,7 @@ describe('storage cleanup', () => {
     db.addFriendship('friendA', 'friendB', old)
     db.setGoogle('googler', 'k1')
     db.ban('banned', now + DAY, 'x')
-    db.cleanup(now, { messageMs: 14 * DAY, requestMs: 90 * DAY, friendMs: 90 * DAY, reportMs: 30 * DAY, userMs: 365 * DAY, casualUserMs: 30 * DAY })
+    db.cleanup(now, { messageMs: 14 * DAY, requestMs: 90 * DAY, friendMs: 90 * DAY, reportMs: 30 * DAY, userMs: 365 * DAY, casualUserMs: 30 * DAY, contactMs: 90 * DAY })
     const left = ['casual', 'recent', 'friendA', 'friendB', 'googler', 'banned'].filter((id) => db.getUser(id))
     assert.deepEqual(left, ['recent', 'friendA', 'friendB', 'googler', 'banned'])
     db.close()

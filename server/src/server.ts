@@ -5,7 +5,7 @@ import { normalizeCountry } from '../../shared/validate'
 import { Tokens } from './auth'
 import type { Config } from './config'
 import { Store } from './db'
-import { createHttpHandler, originAllowed } from './http'
+import { clientIp, createHttpHandler, originAllowed } from './http'
 import { Hub } from './hub'
 import { IceProvider } from './ice'
 import { ImageStore } from './images'
@@ -20,23 +20,7 @@ export interface RunningServer {
   close(): Promise<void>
 }
 
-/**
- * Client IP for rate limits and bans. Only one configured header is trusted,
- * so a visitor cannot spoof their IP by sending other proxy headers.
- */
-export function clientIp(req: http.IncomingMessage, trustProxy: boolean, header: string): string {
-  if (trustProxy) {
-    const raw = req.headers[header]
-    const value = Array.isArray(raw) ? raw[raw.length - 1] : raw
-    if (typeof value === 'string' && value.trim()) {
-      // X-Forwarded-For: the right-most entry was added by our own proxy.
-      const parts = value.split(',').map((p) => p.trim()).filter(Boolean)
-      const ip = header === 'x-forwarded-for' ? parts[parts.length - 1] : parts[0]
-      if (ip) return ip
-    }
-  }
-  return req.socket.remoteAddress ?? 'unknown'
-}
+export { clientIp } from './http'
 
 export async function startServer(
   cfg: Config,

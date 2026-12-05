@@ -3,8 +3,9 @@ import type { Metadata } from 'next'
 import { ChatApp } from '@/components/chat/chat-app'
 
 export const metadata: Metadata = {
-  title: 'Chat | Voxly',
-  description: 'Get matched with a random stranger for a voice or text chat.',
+  title: 'Start a random voice chat',
+  description: 'Get matched with a random person for a free, anonymous voice or text chat. No sign-up needed.',
+  alternates: { canonical: '/chat' },
 }
 
 export default function ChatPage() {
