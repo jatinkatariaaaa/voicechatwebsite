@@ -6,10 +6,10 @@ const nextConfig = {
     unoptimized: true,
   },
   poweredByHeader: false,
-  // `server/` is a separate Node.js app with its own dependencies.
-  outputFileTracingExcludes: {
-    '*': ['./server/**/*'],
-  },
+  // Note: no outputFileTracingExcludes for `server/` — the website never
+  // imports it, so it is not traced anyway, and Next matches those globs
+  // anywhere in a path (a `server/**` pattern also strips next/dist/server
+  // and .next/server chunks, which crashes every serverless route).
 }
 
 export default nextConfig
