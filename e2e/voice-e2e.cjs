@@ -83,12 +83,10 @@ async function newUser(name, { mode = 'voice', relay = false } = {}) {
     if (m.type() === 'error' || m.type() === 'warning') log(`[${name}] console.${m.type()}`, m.text().slice(0, 200))
   })
   await page.goto(`${WEB}/chat?mode=${mode}`)
-  await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Continue' }).click()
+  // No rules screen: the first tap on the call button is the 18+ confirmation,
+  // and the app connects to the voice server only then.
   const nameInput = page.locator('#display-name')
   await nameInput.waitFor()
-  // wait for the welcome (Start button enabled)
-  await page.waitForFunction(() => window.voxDebug && window.voxDebug.state().conn === 'open', null, { timeout: 15000 })
   await nameInput.fill(name)
   return { name, context, page }
 }
@@ -206,6 +204,11 @@ async function main() {
   /* ---- 1. two strangers, voice ---- */
   const A = await newUser('Aarav')
   const B = await newUser('Bella')
+
+  await step('first visit stays offline until the call button is tapped', async () => {
+    const s = await state(A)
+    assert(s.conn === 'idle', `expected no connection before the first tap, got ${s.conn}`)
+  })
 
   await step('two users get matched into the same voice room', async () => {
     await start(A)
@@ -374,7 +377,23 @@ async function main() {
   })
   await close(C, D)
 
-  /* ---- 3. TURN relay only ---- */
+  /* ---- 3. one-tap link from the home page ---- */
+  await step('home page button starts searching straight away (?go=1)', async () => {
+    const context = await browser.newContext({ permissions: ['microphone'] })
+    const page = await context.newPage()
+    await page.goto(`${WEB}/`)
+    const href = await page.getByRole('link', { name: /Start a voice chat/ }).first().getAttribute('href')
+    assert(href && href.includes('go=1'), `hero link should auto-start, got ${href}`)
+    await page.goto(`${WEB}${href}`)
+    await page.getByText(/Finding you a voice partner/).waitFor({ timeout: 10000 })
+    await page.waitForFunction(() => window.voxDebug.state().conn === 'open', null, { timeout: 15000 })
+    assert(!page.url().includes('go=1'), 'go=1 should be removed from the address bar')
+    await page.getByRole('button', { name: /Cancel/ }).click()
+    await page.getByRole('button', { name: /Start talking/ }).waitFor({ timeout: 5000 })
+    await context.close()
+  })
+
+  /* ---- 4. TURN relay only ---- */
   if (haveTurn) {
     const E = await newUser('Esha', { relay: true })
     const F = await newUser('Farhan', { relay: true })

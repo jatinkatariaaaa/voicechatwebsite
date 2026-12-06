@@ -89,12 +89,12 @@ export function PhoneMock() {
       </div>
 
       {/* floating chat bubble */}
-      <div className="absolute -left-24 top-[21%] hidden max-w-[10rem] rotate-[-4deg] rounded-2xl rounded-bl-md bg-white px-3.5 py-2.5 text-[0.82rem] leading-snug text-foreground shadow-lift ring-1 ring-border sm:block">
+      <div className="absolute -left-24 top-[21%] hidden max-w-[10rem] rotate-[-4deg] rounded-2xl rounded-bl-md bg-white px-3.5 py-2.5 text-[0.82rem] font-medium leading-snug text-navy shadow-lift sm:block">
         wait, you also like AR Rahman?? 😄
       </div>
 
       {/* floating friend toast */}
-      <div className="absolute -right-12 top-[58%] hidden items-center gap-2.5 rounded-2xl bg-white py-2.5 pl-2.5 pr-4 shadow-lift ring-1 ring-border sm:flex">
+      <div className="absolute -right-12 top-[58%] hidden items-center gap-2.5 rounded-2xl bg-popover py-2.5 pl-2.5 pr-4 shadow-lift ring-1 ring-border sm:flex">
         <span className="flex size-8 items-center justify-center rounded-full bg-success/15 text-success">
           <Check className="size-4" strokeWidth={3} />
         </span>

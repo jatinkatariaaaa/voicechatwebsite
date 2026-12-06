@@ -97,28 +97,30 @@ partner had already skipped — expected and harmless.)
 
 ### Browser end-to-end — `node e2e/voice-e2e.cjs`
 
-Headless Chromium users with a fake microphone, real WebRTC, through the real UI. 18/18 passed,
-both against local processes and against the **production Docker stack** (`deploy/`: Caddy HTTPS +
-server container + coturn):
+Headless Chromium users with a fake microphone, real WebRTC, through the real UI. 20/20 passed
+against local processes. The 18 older scenarios (all except 1 and 19) also passed against the
+**production Docker stack** (`deploy/`: Caddy HTTPS + server container + coturn):
 
-1. two users matched into the same voice room
-2. WebRTC connects on both sides
-3. audio bytes flow in both directions
-4. each side hears the other (remote level > 0)
-5. text chat during a voice call
-6. mute
-7. signaling socket drop → partner sees “dropped”, then “back”; the call never stopped
-8. page refresh → back in the same call, audio flowing again
-9. server restart (deploy) mid-call → both clients back in < 0.7 s, call and chat continue
-10. mutual add-friend during the chat
-11. tic-tac-toe
-12. skip ends the chat for the partner
-13. friend direct message
-14. call a friend → accept → voice connects
-15. text chat → upgrade to a voice call
-16. links blocked with strangers
-17. report ends the chat
-18. **relay-only call through TURN** (strict-NAT simulation) → connected via `relay`, audio flowing
+1. first visit stays offline (no server connection) until the call button is tapped
+2. two users matched into the same voice room
+3. WebRTC connects on both sides
+4. audio bytes flow in both directions
+5. each side hears the other (remote level > 0)
+6. text chat during a voice call
+7. mute
+8. signaling socket drop → partner sees “dropped”, then “back”; the call never stopped
+9. page refresh → back in the same call, audio flowing again
+10. server restart (deploy) mid-call → both clients back in < 0.7 s, call and chat continue
+11. mutual add-friend during the chat
+12. tic-tac-toe
+13. skip ends the chat for the partner
+14. friend direct message
+15. call a friend → accept → voice connects
+16. text chat → upgrade to a voice call
+17. links blocked with strangers
+18. report ends the chat
+19. the home page button (`/chat?go=1`) starts searching straight away
+20. **relay-only call through TURN** (strict-NAT simulation) → connected via `relay`, audio flowing
 
 ## 4. Known limits / next steps
 

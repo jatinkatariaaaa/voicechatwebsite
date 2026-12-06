@@ -5,6 +5,7 @@ const BLUE = '#2c63ec'
 const NAVY = '#091431'
 const SUN = '#fcba43'
 const SKY = '#e3edff'
+const LIGHT_BLUE = '#8fa9ff'
 
 /** Illustrated covers for blog posts, drawn from the brand shapes (no stock photos). */
 export function BlogCover({ motif, className, fill }: { motif: CoverMotif; className?: string; fill?: boolean }) {
@@ -86,17 +87,24 @@ function Wave() {
 function Globe() {
   return (
     <>
-      <rect width="640" height="360" fill={SKY} />
+      <defs>
+        <linearGradient id="cv-globe" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2a37a6" />
+          <stop offset="1" stopColor="#121a52" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="360" fill="url(#cv-globe)" />
+      <circle cx="600" cy="330" r="130" fill="#fff" opacity=".05" />
       <g transform="translate(250 180)">
-        <circle r="120" fill="#fff" stroke={BLUE} strokeWidth="6" />
-        <ellipse rx="52" ry="120" fill="none" stroke={BLUE} strokeWidth="5" opacity=".7" />
-        <ellipse rx="96" ry="120" fill="none" stroke={BLUE} strokeWidth="4" opacity=".35" />
-        <line x1="-120" y1="0" x2="120" y2="0" stroke={BLUE} strokeWidth="5" opacity=".7" />
-        <path d="M-108 -52h216M-108 52h216" stroke={BLUE} strokeWidth="4" opacity=".35" />
+        <circle r="120" fill={NAVY} stroke={LIGHT_BLUE} strokeWidth="6" />
+        <ellipse rx="52" ry="120" fill="none" stroke={LIGHT_BLUE} strokeWidth="5" opacity=".7" />
+        <ellipse rx="96" ry="120" fill="none" stroke={LIGHT_BLUE} strokeWidth="4" opacity=".35" />
+        <line x1="-120" y1="0" x2="120" y2="0" stroke={LIGHT_BLUE} strokeWidth="5" opacity=".7" />
+        <path d="M-108 -52h216M-108 52h216" stroke={LIGHT_BLUE} strokeWidth="4" opacity=".35" />
       </g>
       <g transform="translate(372 70) rotate(4)">
-        <rect width="150" height="104" rx="26" fill={NAVY} />
-        <text x="75" y="70" textAnchor="middle" fontSize="52" fontWeight="800" fontFamily="system-ui, sans-serif" fill="#fff">
+        <rect width="150" height="104" rx="26" fill="#fff" />
+        <text x="75" y="70" textAnchor="middle" fontSize="52" fontWeight="800" fontFamily="system-ui, sans-serif" fill={NAVY}>
           Aa
         </text>
       </g>

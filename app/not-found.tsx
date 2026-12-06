@@ -25,7 +25,7 @@ export default function NotFound() {
               />
             ))}
           </div>
-          <p className="mt-8 font-heading text-sm font-bold uppercase tracking-[0.2em] text-primary">Error 404</p>
+          <p className="mt-8 font-heading text-sm font-bold uppercase tracking-[0.2em] text-brand">Error 404</p>
           <h1 className="mt-3 max-w-xl text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl">
             This line went quiet.
           </h1>

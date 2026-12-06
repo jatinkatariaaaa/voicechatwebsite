@@ -28,6 +28,7 @@ Talk to strangers by voice or text, make friends, call them again. Anonymous, fr
 
 | Feature | Notes |
 |---|---|
+| **One-tap start**: one big call button on `/chat`; profile, interests, filters and auto-call sit in a sidebar | the first tap also confirms 18+ and the guidelines; the home page buttons (`/chat?go=1`) start searching straight away |
 | Random **voice** chat and random **text** chat | separate queues, instant matching |
 | Text chat **during** a voice call; **voice call from** a text chat | partner accepts/declines |
 | **Interests** (`#music`, `#cricket`, Hindi tags too) | shared interests preferred, then anyone after ~8 s; “You both like #…” |
@@ -43,7 +44,7 @@ Talk to strangers by voice or text, make friends, call them again. Anonymous, fr
 | **Reconnect**: network drop, page refresh, server deploy | you land back in the same call |
 | **Recent chats** list | stored only in the browser |
 | **Block**, **Report** (incl. under-18), **auto-ban** after reports from several people | ban escalates 1 day → 7 days → 30 days |
-| 18+ confirmation, link/spam filter, flood limits, per-network limits | |
+| 18+ confirmation (the first tap on the call button), link/spam filter, flood limits, per-network limits | |
 | Move your identity to another device with a one-time code | |
 | Optional **Save with Google**, optional **Cloudflare Turnstile** bot check | off until configured |
 | Live “N online” counter | polls a cached endpoint; shows “Live now” until 10+ people are online |
@@ -78,7 +79,7 @@ start a chat in both. In development the website talks to `http://localhost:8787
 ## Tests
 
 ```bash
-pnpm --dir server test            # 72 unit + integration tests (real WebSocket clients)
+pnpm --dir server test            # 73 unit + integration tests (real WebSocket clients)
 pnpm --dir server build
 pnpm --dir server load -- --clients 2500 --duration 60   # load test
 pnpm typecheck && pnpm build
@@ -86,7 +87,7 @@ node e2e/voice-e2e.cjs            # real browsers + real WebRTC audio (needs Pla
 ```
 
 Latest results are in [`docs/AUDIT.md`](docs/AUDIT.md) (2,500 concurrent users on one CPU core:
-0 errors, 22 ms p99 matching; 18/18 browser end-to-end scenarios).
+0 errors, 22 ms p99 matching; 20/20 browser end-to-end scenarios).
 
 ## Deploy
 

@@ -57,7 +57,7 @@ export function ReportDialog({
         onChange={(e) => setDetails(e.target.value.slice(0, 500))}
         placeholder="Anything else? (optional)"
         rows={2}
-        className="mt-3 w-full resize-none rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm outline-none transition-shadow focus-visible:border-primary/50 focus-visible:ring-4 focus-visible:ring-primary/15"
+        className="mt-3 w-full resize-none rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm outline-none transition-shadow focus-visible:border-primary/50 focus-visible:ring-4 focus-visible:ring-primary/25"
       />
       <div className="mt-4 flex justify-end gap-2 sm:mt-5">
         <button

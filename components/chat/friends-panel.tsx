@@ -17,7 +17,7 @@ const iconBtn =
 function Empty({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-primary" aria-hidden="true">
+      <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-brand" aria-hidden="true">
         <Icon className="size-6" />
       </span>
       <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{children}</p>
@@ -111,7 +111,7 @@ function FriendList() {
             type="button"
             disabled={!f.online}
             onClick={() => void vox.ring(f.id)}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary transition-colors enabled:hover:bg-primary enabled:hover:text-primary-foreground disabled:opacity-35"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-brand transition-colors enabled:hover:bg-primary enabled:hover:text-primary-foreground disabled:opacity-35"
             aria-label={`Call ${f.name}`}
           >
             <Phone className="size-4" />

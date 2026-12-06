@@ -47,14 +47,14 @@ export default function ContactPage() {
           <aside className="space-y-4">
             {NOTES.map(({ Icon, title, body }) => (
               <div key={title} className="rounded-3xl border border-border bg-card p-6">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-primary">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-brand">
                   <Icon className="size-[1.1rem]" aria-hidden="true" />
                 </span>
                 <h2 className="mt-4 font-sans text-base font-bold">{title}</h2>
                 <p className="mt-1.5 leading-relaxed text-muted-foreground">{body}</p>
               </div>
             ))}
-            <div className="rounded-3xl bg-navy p-6 text-navy-foreground">
+            <div className="panel-glow rounded-3xl p-6 text-navy-foreground">
               <span className="flex size-10 items-center justify-center rounded-xl bg-white/10 text-sun">
                 <LifeBuoy className="size-[1.1rem]" aria-hidden="true" />
               </span>

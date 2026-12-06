@@ -64,7 +64,7 @@ export default function SafetyPage() {
           <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {ALWAYS_ON.map(({ Icon, title, body }) => (
               <li key={title} className="rounded-3xl border border-border bg-card p-6 shadow-soft">
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-primary">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-brand">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <h3 className="mt-5 text-lg font-bold">{title}</h3>
@@ -85,7 +85,7 @@ export default function SafetyPage() {
           <div className="mt-12 grid gap-5 lg:grid-cols-2">
             <div className="rounded-3xl border border-success/25 bg-success/[0.06] p-7">
               <h3 className="flex items-center gap-2 text-lg font-bold">
-                <span className="flex size-7 items-center justify-center rounded-full bg-success text-white">
+                <span className="flex size-7 items-center justify-center rounded-full bg-success text-navy">
                   <Check className="size-4" strokeWidth={3} aria-hidden="true" />
                 </span>
                 Please do
@@ -167,7 +167,7 @@ export default function SafetyPage() {
           <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {TIPS.map((t, i) => (
               <li key={t.title} className="rounded-3xl border border-border bg-card p-6 shadow-soft">
-                <span className="font-heading text-sm font-bold text-primary">Tip {i + 1}</span>
+                <span className="font-heading text-sm font-bold text-brand">Tip {i + 1}</span>
                 <h3 className="mt-2 text-lg font-bold">{t.title}</h3>
                 <p className="mt-2 leading-relaxed text-muted-foreground">{t.body}</p>
               </li>
@@ -189,7 +189,7 @@ export default function SafetyPage() {
 
       <section id="help" className="scroll-mt-20 pb-20 sm:pb-28">
         <Container>
-          <div className="rounded-[2.5rem] bg-navy p-8 text-navy-foreground sm:p-12">
+          <div className="panel-glow rounded-[2.5rem] p-8 text-navy-foreground sm:p-12">
             <SectionHeading
               tone="dark"
               eyebrow="Need help now?"

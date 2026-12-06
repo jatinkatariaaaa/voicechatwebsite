@@ -5,14 +5,14 @@ import { X } from 'lucide-react'
 import { countryFlag, countryName } from '@/lib/countries'
 import { cn } from '@/lib/utils'
 
-// Soft, friendly tints. Each name always gets the same one.
+// Soft, friendly tints that glow on the dark background. Each name always gets the same one.
 const AVATAR_TINTS = [
-  'bg-primary/15 text-primary',
-  'bg-sun/35 text-[oklch(0.42_0.1_62)]',
-  'bg-success/15 text-[oklch(0.45_0.12_155)]',
-  'bg-[oklch(0.93_0.05_330)] text-[oklch(0.47_0.16_340)]',
-  'bg-[oklch(0.93_0.045_210)] text-[oklch(0.45_0.1_225)]',
-  'bg-[oklch(0.93_0.04_290)] text-[oklch(0.45_0.15_290)]',
+  'bg-primary/25 text-brand',
+  'bg-sun/15 text-sun',
+  'bg-success/15 text-success',
+  'bg-[#f472b6]/15 text-[#f9a8d4]',
+  'bg-[#38bdf8]/15 text-[#7dd3fc]',
+  'bg-[#a78bfa]/18 text-[#c4b5fd]',
 ]
 
 function tintFor(name: string): string {
@@ -86,14 +86,14 @@ export function Drawer({
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" className="vox-fade absolute inset-0 bg-navy/45 backdrop-blur-[2px]" aria-label="Close" onClick={onClose} />
-      <div className="vox-drawer relative flex h-full w-full max-w-md flex-col overflow-hidden bg-background shadow-lift sm:rounded-l-[2rem]">
+      <button type="button" className="vox-fade absolute inset-0 bg-black/60 backdrop-blur-[2px]" aria-label="Close" onClick={onClose} />
+      <div className="vox-drawer relative flex h-full w-full max-w-md flex-col overflow-hidden bg-surface shadow-lift ring-1 ring-border sm:rounded-l-[2rem]">
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border/80 px-5">
           <h2 className="font-heading text-xl font-bold tracking-tight">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex size-10 items-center justify-center rounded-full border border-border bg-card transition-colors hover:bg-secondary"
+            className="flex size-10 items-center justify-center rounded-full border border-border bg-white/[0.04] transition-colors hover:bg-secondary"
             aria-label="Close"
           >
             <X className="size-[1.1rem]" />
@@ -108,12 +108,12 @@ export function Drawer({
 export function Modal({ children, label }: { children: ReactNode; label: string }) {
   return (
     <div
-      className="vox-fade fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-[2px]"
+      className="vox-fade fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={label}
     >
-      <div className="vox-pop max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-[1.75rem] border border-border bg-card p-6 shadow-lift sm:p-7">
+      <div className="vox-pop max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-[1.75rem] border border-border bg-popover p-6 shadow-lift sm:p-7">
         {children}
       </div>
     </div>

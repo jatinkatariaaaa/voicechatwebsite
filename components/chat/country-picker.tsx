@@ -35,7 +35,7 @@ export function CountryPicker({
           const code = e.target.value
           if (code && !value.includes(code)) onChange([...value, code])
         }}
-        className="h-12 w-full rounded-xl border border-input bg-background px-4 text-[0.98rem] outline-none transition-colors hover:border-foreground/25 focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:opacity-60"
+        className="h-12 w-full rounded-xl border border-input bg-background px-4 text-[0.98rem] outline-none transition-colors hover:border-foreground/25 focus:border-primary focus:ring-4 focus:ring-primary/25 disabled:opacity-60"
       >
         <option value="">{placeholder}</option>
         {options

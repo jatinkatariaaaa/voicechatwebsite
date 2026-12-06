@@ -88,7 +88,7 @@ export default function AboutPage() {
           <ul className="mt-12 grid gap-5 sm:grid-cols-2">
             {PRINCIPLES.map(({ Icon, title, body }, i) => (
               <li key={title} className="relative rounded-3xl border border-border bg-background p-7">
-                <span className="absolute right-6 top-5 font-heading text-4xl font-extrabold text-primary/10">
+                <span className="absolute right-6 top-5 font-heading text-4xl font-extrabold text-brand/10">
                   {i + 1}
                 </span>
                 <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
@@ -114,7 +114,7 @@ export default function AboutPage() {
               <div key={f.label} className="bg-card p-7">
                 <dt className="sr-only">{f.label}</dt>
                 <dd>
-                  <span className="block font-heading text-5xl font-extrabold tracking-tight text-primary">{f.value}</span>
+                  <span className="block font-heading text-5xl font-extrabold tracking-tight text-brand">{f.value}</span>
                   <span className="mt-3 block leading-relaxed text-muted-foreground">{f.label}</span>
                 </dd>
               </div>
@@ -125,7 +125,7 @@ export default function AboutPage() {
 
       <section className="pb-20 sm:pb-28">
         <Container>
-          <div className="grid gap-10 overflow-hidden rounded-[2.5rem] bg-navy p-8 text-navy-foreground sm:p-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+          <div className="grid gap-10 overflow-hidden panel-glow rounded-[2.5rem] p-8 text-navy-foreground sm:p-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
               <p className="font-heading text-sm font-bold uppercase tracking-[0.18em] text-sun">Built in India</p>
               <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">

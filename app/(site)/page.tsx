@@ -9,7 +9,6 @@ import {
   Flag,
   Link2Off,
   MicOff,
-  Mic,
   Phone,
   ShieldCheck,
   Wifi,
@@ -101,7 +100,7 @@ function Hero() {
     <section className="relative -mt-16 overflow-hidden pt-16">
       <div className="dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute -top-48 left-1/2 h-[38rem] w-[64rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.55_0.215_264/0.16),transparent)]"
+        className="pointer-events-none absolute -top-48 left-1/2 h-[40rem] w-[68rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(68_102_242/0.3),transparent)]"
         aria-hidden="true"
       />
       <Container className="relative grid items-center gap-16 pb-20 pt-10 sm:pt-16 lg:grid-cols-[1.12fr_0.88fr] lg:gap-10 lg:pb-28 lg:pt-20">
@@ -109,7 +108,7 @@ function Hero() {
           <OnlineCounter className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-soft" />
           <h1 className="mt-6 text-[3.05rem] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-7xl lg:text-[5.25rem]">
             Talk to someone new.{' '}
-            <span className="relative inline-block whitespace-nowrap text-primary">
+            <span className="relative inline-block whitespace-nowrap text-brand">
               Out loud.
               <Scribble />
             </span>
@@ -119,15 +118,22 @@ function Hero() {
             number. Just two people and a conversation that could go anywhere.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/chat?mode=voice" size="lg">
-              <Mic aria-hidden="true" />
+            <ButtonLink href="/chat?mode=voice&go=1" size="lg" variant="sun">
+              <Phone aria-hidden="true" />
               Start a voice chat
             </ButtonLink>
-            <ButtonLink href="/chat?mode=text" size="lg" variant="secondary">
+            <ButtonLink href="/chat?mode=text&go=1" size="lg" variant="secondary">
               Text chat instead
               <ArrowRight aria-hidden="true" />
             </ButtonLink>
           </div>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
+            One tap and you are in a call. By starting, you confirm you are 18+ and agree to our{' '}
+            <Link href="/safety#guidelines" className="font-medium text-foreground underline-offset-4 hover:underline">
+              community guidelines
+            </Link>
+            .
+          </p>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-muted-foreground">
             {['Free to use', 'Adults only (18+)', 'Works in your phone browser'].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
@@ -151,7 +157,7 @@ function InterestStrip() {
           key={t}
           className="whitespace-nowrap rounded-full border border-border bg-background px-4 py-1.5 text-sm font-medium text-muted-foreground"
         >
-          <span className="text-primary">#</span>
+          <span className="text-brand">#</span>
           {t}
         </li>
       ))}
@@ -193,7 +199,7 @@ function HowItWorks() {
                 #{t}
               </span>
             ))}
-            <span className="rounded-full border border-dashed border-primary/40 px-3 py-1 text-xs font-semibold text-primary">
+            <span className="rounded-full border border-dashed border-primary/40 px-3 py-1 text-xs font-semibold text-brand">
               + add
             </span>
           </div>
@@ -219,7 +225,7 @@ function HowItWorks() {
           <span className="absolute left-[16%] top-1 flex size-8 items-center justify-center rounded-full bg-sun text-xs font-bold text-navy">
             A
           </span>
-          <span className="absolute bottom-1 right-[18%] flex size-8 items-center justify-center rounded-full bg-success text-xs font-bold text-white">
+          <span className="absolute bottom-1 right-[18%] flex size-8 items-center justify-center rounded-full bg-success text-xs font-bold text-navy">
             R
           </span>
         </div>
@@ -254,7 +260,7 @@ function HowItWorks() {
           {steps.map((s, i) => (
             <li key={s.title} className="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-7">
               <div className="flex items-start justify-between">
-                <span className="font-heading text-5xl font-extrabold leading-none tracking-tighter text-primary/20">
+                <span className="font-heading text-5xl font-extrabold leading-none tracking-tighter text-brand/20">
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </div>
@@ -297,7 +303,7 @@ function BentoCard({
 
 function Features() {
   return (
-    <section className="bg-[linear-gradient(to_bottom,transparent,oklch(0.945_0.028_264/0.55)_30%,transparent)] py-20 sm:py-28">
+    <section className="bg-[linear-gradient(to_bottom,transparent,rgb(27_37_82/0.45)_30%,transparent)] py-20 sm:py-28">
       <Container>
         <SectionHeading
           eyebrow="Why it feels different"
@@ -311,10 +317,10 @@ function Features() {
             title="Calls that survive bad networks"
             body="Lift goes out of range, Wi-Fi switches to mobile data, or you refresh the page by mistake? Voxly reconnects on its own and puts you back in the same call."
             art={
-              <div className="flex h-full flex-col justify-center gap-5 rounded-2xl bg-[linear-gradient(135deg,oklch(0.945_0.028_264),oklch(0.977_0.006_264))] p-5">
+              <div className="flex h-full flex-col justify-center gap-5 rounded-2xl bg-[linear-gradient(135deg,#1a2452,#0f1634)] p-5 ring-1 ring-white/5">
                 <div className="flex items-center gap-3 text-xs font-semibold">
                   <span className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-foreground shadow-soft">
-                    <Wifi className="size-3.5 text-primary" /> Wi-Fi
+                    <Wifi className="size-3.5 text-brand" /> Wi-Fi
                   </span>
                   <span className="h-px flex-1 border-t-2 border-dashed border-destructive/40" />
                   <span className="rounded-full bg-destructive/10 px-3 py-1.5 text-destructive">signal lost</span>
@@ -371,7 +377,7 @@ function Features() {
                     </div>
                   </div>
                 ))}
-                <span className="ml-14 inline-flex w-fit items-center gap-1.5 rounded-full bg-sun/25 px-2.5 py-1 text-xs font-semibold text-foreground">
+                <span className="ml-14 inline-flex w-fit items-center gap-1.5 rounded-full bg-sun/15 px-2.5 py-1 text-xs font-semibold text-sun">
                   <Check className="size-3.5" strokeWidth={3} /> matched on #k-pop
                 </span>
               </div>
@@ -528,7 +534,7 @@ function Friends() {
   const friends = [
     { name: 'Meera', where: 'Pune', online: true, color: 'bg-sun text-navy' },
     { name: 'Kabir', where: 'Delhi', online: true, color: 'bg-primary text-primary-foreground' },
-    { name: 'Zoya', where: 'Dubai', online: false, color: 'bg-success text-white' },
+    { name: 'Zoya', where: 'Dubai', online: false, color: 'bg-success text-navy' },
   ]
   return (
     <section className="py-20 sm:py-28">
@@ -572,7 +578,7 @@ function Friends() {
                 ))}
               </ul>
             </div>
-            <div className="absolute -bottom-6 -right-3 flex items-center gap-3 rounded-2xl bg-navy py-3 pl-3 pr-5 text-white shadow-lift sm:-right-8">
+            <div className="absolute -bottom-6 -right-3 flex items-center gap-3 rounded-2xl bg-navy py-3 pl-3 pr-5 text-white shadow-lift ring-1 ring-white/10 sm:-right-8">
               <span className="flex size-10 items-center justify-center rounded-full bg-primary font-heading font-extrabold">
                 K
               </span>
@@ -597,7 +603,7 @@ function Friends() {
               'Switching phones? Link your new device with a one-time code and keep your friends.',
             ].map((t) => (
               <li key={t} className="flex gap-3">
-                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
+                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-brand">
                   <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
                 </span>
                 <span className="leading-relaxed text-foreground/85">{t}</span>
@@ -620,7 +626,7 @@ function FaqSection() {
           <SectionHeading eyebrow="FAQ" title="Questions people ask before their first call." />
           <p className="mt-6 leading-relaxed text-muted-foreground">
             Something else on your mind?{' '}
-            <Link href="/contact" className="font-semibold text-primary underline-offset-4 hover:underline">
+            <Link href="/contact" className="font-semibold text-brand underline-offset-4 hover:underline">
               Send us a message
             </Link>
             .
@@ -636,7 +642,7 @@ function FinalCta() {
   return (
     <section className="pb-20 sm:pb-28">
       <Container>
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-[linear-gradient(140deg,#4f6ff7_0%,#3550d8_45%,#1c2a85_100%)] px-6 py-14 text-center text-primary-foreground shadow-glow sm:px-12 sm:py-20">
           <div
             className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:20px_20px]"
             aria-hidden="true"
@@ -651,10 +657,11 @@ function FinalCta() {
               Someone, somewhere, is up for a chat.
             </h2>
             <p className="mx-auto mt-5 max-w-md text-lg text-white/80">Say hi. Worst case, you hit Next.</p>
-            <ButtonLink href="/chat?mode=voice" size="lg" variant="light" className="mt-9">
-              <Mic aria-hidden="true" />
+            <ButtonLink href="/chat?mode=voice&go=1" size="lg" variant="sun" className="mt-9">
+              <Phone aria-hidden="true" />
               Start a voice chat
             </ButtonLink>
+            <p className="mx-auto mt-4 max-w-sm text-sm text-white/70">For adults only (18+). Voice is never recorded.</p>
           </div>
         </div>
       </Container>

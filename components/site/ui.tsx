@@ -12,7 +12,7 @@ export function Eyebrow({ children, className, tone = 'primary' }: { children: R
     <p
       className={cn(
         'flex items-center gap-2 text-sm font-semibold',
-        tone === 'primary' ? 'text-primary' : 'text-sun',
+        tone === 'primary' ? 'text-brand' : 'text-sun',
         className,
       )}
     >
@@ -55,9 +55,11 @@ const BUTTON = {
   },
   variant: {
     primary:
-      'bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_16px_-6px_var(--primary)] hover:bg-[oklch(0.5_0.215_264)]',
-    secondary: 'border border-border bg-card text-foreground shadow-soft hover:border-foreground/20 hover:bg-white',
-    navy: 'bg-navy text-navy-foreground hover:bg-[oklch(0.27_0.07_266)]',
+      'bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_8px_22px_-8px_var(--primary)] hover:bg-[#3a5be8]',
+    sun: 'btn-sun',
+    secondary:
+      'border border-border bg-white/[0.04] text-foreground backdrop-blur hover:border-brand/40 hover:bg-white/[0.08]',
+    navy: 'bg-navy text-navy-foreground ring-1 ring-white/10 hover:bg-[#0d1433]',
     light: 'bg-white text-navy hover:bg-navy-foreground',
     ghost: 'text-foreground hover:bg-secondary',
   },
@@ -143,7 +145,7 @@ export function PageHeader({
     <section className="relative -mt-16 overflow-hidden border-b border-border/70 pt-16">
       <div className="dot-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute -right-24 -top-32 size-[28rem] rounded-full bg-primary/10 blur-3xl"
+        className="pointer-events-none absolute -right-24 -top-32 size-[28rem] rounded-full bg-primary/20 blur-3xl"
         aria-hidden="true"
       />
       <Container className="relative py-14 sm:py-20">
