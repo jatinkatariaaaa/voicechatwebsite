@@ -1,6 +1,7 @@
 'use client'
 
-import { Loader2, Phone, PhoneOff, RefreshCw, WifiOff, X } from 'lucide-react'
+import Link from 'next/link'
+import { CircleAlert, CircleCheck, Info, Loader2, Phone, PhoneOff, RefreshCw, WifiOff, X } from 'lucide-react'
 import { getVox, useVox } from '@/lib/realtime/client'
 import { cn } from '@/lib/utils'
 import { Avatar, Flag, Modal } from './ui'
@@ -12,36 +13,49 @@ export function RingDialog() {
   if (!ring) return null
   return (
     <Modal label={ring.dir === 'in' ? 'Incoming call' : 'Calling'}>
-      <div className="flex flex-col items-center gap-4 text-center">
-        <Avatar name={ring.peer.name} className="size-16 text-xl" />
+      <div className="flex flex-col items-center gap-5 py-2 text-center">
+        <div className="relative">
+          <span className="absolute inset-0 rounded-full bg-primary/25 motion-safe:animate-ping" aria-hidden="true" />
+          <Avatar name={ring.peer.name} className="size-20 text-2xl ring-4 ring-card" />
+        </div>
         <div>
-          <p className="text-lg font-bold">
+          <p className="font-heading text-2xl font-bold tracking-tight">
             {ring.peer.name} <Flag code={ring.peer.country} />
           </p>
           <p className="text-sm text-muted-foreground">{ring.dir === 'in' ? 'is calling you…' : 'Ringing…'}</p>
         </div>
         {ring.dir === 'in' ? (
-          <div className="flex gap-4">
-            <button
-              type="button"
-              onClick={() => void vox.answerRing(false)}
-              className="flex size-14 items-center justify-center rounded-full bg-destructive text-white"
-              aria-label="Decline"
-            >
-              <PhoneOff className="size-6" />
-            </button>
-            <button
-              type="button"
-              onClick={() => void vox.answerRing(true)}
-              className="flex size-14 items-center justify-center rounded-full bg-success text-white"
-              aria-label="Accept"
-              data-testid="accept-call"
-            >
-              <Phone className="size-6" />
-            </button>
+          <div className="flex gap-10">
+            <span className="flex flex-col items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => void vox.answerRing(false)}
+                className="flex size-16 items-center justify-center rounded-full bg-destructive text-white shadow-[0_10px_24px_-10px_var(--destructive)] transition-transform active:scale-95"
+                aria-label="Decline"
+              >
+                <PhoneOff className="size-6" />
+              </button>
+              <span aria-hidden="true">Decline</span>
+            </span>
+            <span className="flex flex-col items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => void vox.answerRing(true)}
+                className="flex size-16 items-center justify-center rounded-full bg-success text-white shadow-[0_10px_24px_-10px_var(--success)] transition-transform active:scale-95"
+                aria-label="Accept"
+                data-testid="accept-call"
+              >
+                <Phone className="size-6" />
+              </button>
+              <span aria-hidden="true">Accept</span>
+            </span>
           </div>
         ) : (
-          <button type="button" onClick={() => vox.cancelRing()} className="inline-flex items-center gap-2 bg-destructive px-5 py-2.5 text-white">
+          <button
+            type="button"
+            onClick={() => vox.cancelRing()}
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-destructive px-6 font-semibold text-white"
+          >
             <PhoneOff className="size-4" /> Cancel
           </button>
         )}
@@ -55,19 +69,31 @@ export function Toasts() {
   const toasts = useVox((s) => s.toasts)
   if (!toasts.length) return null
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4" aria-live="polite">
       {toasts.map((t) => (
         <div
           key={t.id}
           className={cn(
-            'pointer-events-auto flex max-w-md items-center gap-3 border px-4 py-2.5 text-sm shadow-lg',
-            t.kind === 'error' && 'border-destructive/40 bg-card text-destructive',
-            t.kind === 'success' && 'border-success/40 bg-card',
-            t.kind === 'info' && 'border-border bg-card',
+            'vox-pop pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl border bg-card py-3 pl-3.5 pr-3 text-sm font-medium shadow-lift',
+            t.kind === 'error' && 'border-destructive/30',
+            t.kind === 'success' && 'border-success/30',
+            t.kind === 'info' && 'border-border',
           )}
         >
+          {t.kind === 'error' ? (
+            <CircleAlert className="size-5 shrink-0 text-destructive" aria-hidden="true" />
+          ) : t.kind === 'success' ? (
+            <CircleCheck className="size-5 shrink-0 text-success" aria-hidden="true" />
+          ) : (
+            <Info className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          )}
           <span className="min-w-0 flex-1">{t.text}</span>
-          <button type="button" onClick={() => vox.dismissToast(t.id)} aria-label="Dismiss" className="shrink-0 opacity-60 hover:opacity-100">
+          <button
+            type="button"
+            onClick={() => vox.dismissToast(t.id)}
+            aria-label="Dismiss"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
             <X className="size-3.5" />
           </button>
         </div>
@@ -85,16 +111,26 @@ export function ConnBanner() {
 
   if (conn === 'reconnecting') {
     return (
-      <div className="flex items-center justify-center gap-2 bg-amber-100 px-4 py-1.5 text-xs text-amber-900" role="status">
+      <div
+        className="flex items-center justify-center gap-2 bg-sun/35 px-4 py-2 text-center text-sm font-medium text-[oklch(0.33_0.07_60)]"
+        role="status"
+      >
         <Loader2 className="size-3.5 animate-spin" /> Connection lost — reconnecting… your chat will resume.
       </div>
     )
   }
   if (conn === 'replaced') {
     return (
-      <div className="flex flex-wrap items-center justify-center gap-3 bg-secondary px-4 py-2 text-sm" role="alert">
+      <div
+        className="flex flex-wrap items-center justify-center gap-3 bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground"
+        role="alert"
+      >
         Voxly is open in another tab or device.
-        <button type="button" onClick={() => vox.takeOver()} className="bg-primary px-3 py-1 text-xs text-primary-foreground">
+        <button
+          type="button"
+          onClick={() => vox.takeOver()}
+          className="h-8 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground"
+        >
           Use here
         </button>
       </div>
@@ -102,12 +138,15 @@ export function ConnBanner() {
   }
   if (conn === 'outdated') {
     return (
-      <div className="flex flex-wrap items-center justify-center gap-3 bg-secondary px-4 py-2 text-sm" role="alert">
+      <div
+        className="flex flex-wrap items-center justify-center gap-3 bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground"
+        role="alert"
+      >
         A new version of Voxly is available.
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="inline-flex items-center gap-1 bg-primary px-3 py-1 text-xs text-primary-foreground"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground"
         >
           <RefreshCw className="size-3" /> Refresh
         </button>
@@ -116,15 +155,21 @@ export function ConnBanner() {
   }
   if (conn === 'banned') {
     return (
-      <div className="bg-destructive px-4 py-2 text-center text-sm text-white" role="alert">
+      <div className="bg-destructive px-4 py-2.5 text-center text-sm font-medium text-white" role="alert">
         You are banned{banned ? ` until ${new Date(banned.until).toLocaleString()}` : ''}.
-        {banned?.reason ? ` Reason: ${banned.reason}.` : ''}
+        {banned?.reason ? ` Reason: ${banned.reason}.` : ''}{' '}
+        <Link href="/contact?topic=ban" className="font-semibold underline underline-offset-2">
+          Think this is a mistake?
+        </Link>
       </div>
     )
   }
   if (conn === 'error' && connError) {
     return (
-      <div className="flex items-center justify-center gap-2 bg-destructive/10 px-4 py-2 text-sm text-destructive" role="alert">
+      <div
+        className="flex items-center justify-center gap-2 bg-destructive/10 px-4 py-2 text-sm font-medium text-destructive"
+        role="alert"
+      >
         <WifiOff className="size-4" /> {connError}
       </div>
     )

@@ -1,37 +1,50 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Archivo, IBM_Plex_Mono } from 'next/font/google'
+import { Bricolage_Grotesque, Figtree } from 'next/font/google'
+import { SITE } from '@/lib/site'
 import './theme.css'
 
-const archivo = Archivo({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-archivo',
-  weight: ['400', '500', '600', '700', '800', '900'],
+  variable: '--font-bricolage',
+  axes: ['opsz'],
+  display: 'swap',
 })
 
-const plexMono = IBM_Plex_Mono({
+const figtree = Figtree({
   subsets: ['latin'],
-  variable: '--font-plex-mono',
-  weight: ['400', '500', '600'],
+  variable: '--font-figtree',
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'Voxly — Talk to Strangers | Random Voice & Text Chat',
-  description:
-    'Meet new people around the world with Voxly. Free anonymous random voice and text chat with strangers. Filter by country and interests. No signup required.',
-  icons: {
-    icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
-    apple: '/apple-icon.png',
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: '%s · Voxly' },
+  description: SITE.description,
+  applicationName: SITE.name,
+  keywords: [
+    'random voice chat',
+    'talk to strangers',
+    'voice chat with strangers',
+    'anonymous voice chat',
+    'random call app',
+    'make new friends online',
+    'stranger chat India',
+  ],
+  openGraph: {
+    type: 'website',
+    siteName: SITE.name,
+    locale: 'en_IN',
+    title: SITE.title,
+    description: SITE.description,
   },
+  twitter: { card: 'summary_large_image', title: SITE.title, description: SITE.description },
+  formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#e9e9e6',
+  themeColor: '#f5f7fc',
 }
 
 export default function RootLayout({
@@ -40,8 +53,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`bg-background ${archivo.variable} ${plexMono.variable}`}>
-      <body className="antialiased">
+    <html lang="en" className={`${bricolage.variable} ${figtree.variable}`}>
+      <body>
         {children}
         {/* Vercel Web Analytics only exists on Vercel; elsewhere its script 404s. */}
         {process.env.VERCEL === '1' && <Analytics />}

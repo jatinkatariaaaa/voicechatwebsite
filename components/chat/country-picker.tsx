@@ -24,7 +24,7 @@ export function CountryPicker({
   const options = useMemo(() => allCountries(), [])
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+      <label htmlFor={id} className="text-sm font-semibold text-foreground">
         {label}
       </label>
       <select
@@ -35,7 +35,7 @@ export function CountryPicker({
           const code = e.target.value
           if (code && !value.includes(code)) onChange([...value, code])
         }}
-        className="h-11 border border-border bg-card px-3 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-12 w-full rounded-xl border border-input bg-background px-4 text-[0.98rem] outline-none transition-colors hover:border-foreground/25 focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:opacity-60"
       >
         <option value="">{placeholder}</option>
         {options
@@ -53,7 +53,7 @@ export function CountryPicker({
               key={code}
               type="button"
               onClick={() => onChange(value.filter((c) => c !== code))}
-              className="inline-flex items-center gap-1 border border-border bg-card px-2 py-1 text-xs hover:border-destructive"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground transition-colors hover:border-destructive/50 hover:text-destructive"
               aria-label={`Remove ${countryName(code)}`}
             >
               {countryFlag(code)} {countryName(code)}

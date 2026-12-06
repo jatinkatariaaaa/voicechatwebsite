@@ -8,6 +8,7 @@
 3. **Website** Vercel par hi rahegi. Vercel me sirf ek env var daalo:
    `NEXT_PUBLIC_VOICE_SERVER_URL=https://voice.yoursite.com` aur redeploy karo.
 4. Do phone (mobile data par) se test karo. Bas.
+5. **Owner dashboard**: `https://<aapki-website>/admin` kholo aur `ADMIN_TOKEN` daalo (one-shot script use kiya ho to VM par `sudo cat /root/voxly-info.txt` me "Admin token" wali line). Wahan contact form ke messages, reports aur ban/unban sab milega.
 
 Supabase ki ab zaroorat nahi hai (purana Supabase-based backend hata diya gaya hai).
 
@@ -176,7 +177,11 @@ docker compose logs -f voice                    # live logs
 git pull && docker compose up -d --build        # update (calls in progress survive the restart)
 ```
 
-Admin API (`ADMIN_TOKEN` from `.env`):
+**Owner dashboard** — open `https://<your-site>/admin` and paste the `ADMIN_TOKEN`. It shows live stats,
+messages from the contact form (reply, mark handled, delete), recent reports, and ban / unban. The token is
+kept only for the browser tab (sessionStorage). The website's origin must be in `ALLOWED_ORIGINS`.
+
+The same things from the command line, with the admin API (`ADMIN_TOKEN` from `.env`):
 
 ```bash
 curl -H "Authorization: Bearer $ADMIN_TOKEN" https://voice.yoursite.com/admin/stats
@@ -185,6 +190,11 @@ curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: applicati
      -d '{"userId":"<id from a report>","hours":72,"reason":"Harassment"}' https://voice.yoursite.com/admin/ban
 curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
      -d '{"userId":"<id>"}' https://voice.yoursite.com/admin/unban
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://voice.yoursite.com/admin/contact?limit=50"
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+     -d '{"id":12,"handled":true}' https://voice.yoursite.com/admin/contact/handled
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+     -d '{"id":12}' https://voice.yoursite.com/admin/contact/delete
 ```
 
 **Backups** — the identity secret and the database are what matter (losing `secret.key` logs everyone

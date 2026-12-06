@@ -9,7 +9,10 @@ import { getVox, useVox } from '@/lib/realtime/client'
 import { cn } from '@/lib/utils'
 import { CountryPicker } from './country-picker'
 
-const legend = 'font-mono text-xs uppercase tracking-widest text-muted-foreground'
+const legend = 'text-sm font-semibold text-foreground'
+const field =
+  'h-12 w-full rounded-xl border border-input bg-background px-4 text-[0.98rem] outline-none transition-colors hover:border-foreground/25 focus:border-primary focus:ring-4 focus:ring-primary/15'
+const card = 'rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6'
 
 export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' }) {
   const vox = getVox()
@@ -60,45 +63,53 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-8">
-      <div>
-        <h1 className="font-heading text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-8 sm:py-10">
+      <div className="mb-1">
+        <h1 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-5xl">
           Meet someone <span className="text-primary">new.</span>
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">Anonymous, free, no signup. Skip anytime.</p>
+        <p className="mt-2 text-muted-foreground">Anonymous, free, no sign-up. Skip any time.</p>
       </div>
 
       {/* Mode */}
-      <fieldset className="grid grid-cols-2 border border-border">
-        <legend className={cn(legend, 'mb-2')}>Chat mode</legend>
+      <fieldset className="grid grid-cols-2 gap-3">
+        <legend className="sr-only">Chat mode</legend>
         {(
           [
             { value: 'voice', label: 'Voice chat', desc: 'Talk it out', icon: Mic },
             { value: 'text', label: 'Text chat', desc: 'Type away', icon: MessageSquare },
           ] as const
-        ).map((m, i) => (
+        ).map((m) => (
           <button
             key={m.value}
             type="button"
             onClick={() => patch({ mode: m.value })}
             aria-pressed={prefs.mode === m.value}
             className={cn(
-              'flex items-center gap-3 p-4 text-left transition-colors',
-              i === 0 && 'border-r border-border',
-              prefs.mode === m.value ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-secondary',
+              'flex items-center gap-3 rounded-3xl border p-4 text-left transition-all sm:p-5',
+              prefs.mode === m.value
+                ? 'border-primary bg-primary text-primary-foreground shadow-[0_10px_24px_-12px_var(--primary)]'
+                : 'border-border bg-card shadow-soft hover:border-foreground/20',
             )}
           >
-            <m.icon className="size-5" aria-hidden="true" />
+            <span
+              className={cn(
+                'flex size-11 shrink-0 items-center justify-center rounded-2xl',
+                prefs.mode === m.value ? 'bg-white/15' : 'bg-secondary text-primary',
+              )}
+            >
+              <m.icon className="size-5" aria-hidden="true" />
+            </span>
             <span>
-              <span className="block font-bold uppercase tracking-tight">{m.label}</span>
-              <span className="block font-mono text-xs opacity-70">{m.desc}</span>
+              <span className="block font-heading text-lg font-bold leading-tight">{m.label}</span>
+              <span className="block text-sm opacity-75">{m.desc}</span>
             </span>
           </button>
         ))}
       </fieldset>
 
       {/* Profile */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={cn(card, 'grid gap-4 sm:grid-cols-2')}>
         <div className="flex flex-col gap-2">
           <label htmlFor="display-name" className={legend}>
             Your name
@@ -108,11 +119,11 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
             value={name}
             maxLength={LIMITS.nameMax}
             onChange={(e) => setName(e.target.value)}
-            className="h-11 border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={field}
             placeholder="Nickname"
           />
           {(!nameCheck.ok && name.length > 0) || profileError ? (
-            <p className="text-xs text-destructive" role="alert">
+            <p className="text-sm font-medium text-destructive" role="alert">
               {profileError ??
                 (nameCheck.error === 'length'
                   ? `Use ${LIMITS.nameMin}-${LIMITS.nameMax} characters`
@@ -130,7 +141,7 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
             id="my-gender"
             value={gender}
             onChange={(e) => setGender(e.target.value as Gender)}
-            className="h-11 border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={field}
           >
             <option value="x">Prefer not to say</option>
             <option value="m">Male</option>
@@ -140,17 +151,17 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
       </div>
 
       {/* Interests */}
-      <div className="flex flex-col gap-2">
+      <div className={cn(card, 'flex flex-col gap-3')}>
         <span className={legend}>
-          Interests <span className="normal-case tracking-normal">(optional, up to {LIMITS.interestsMax})</span>
+          Interests <span className="font-normal text-muted-foreground">(optional, up to {LIMITS.interestsMax})</span>
         </span>
-        <div className="flex flex-wrap items-center gap-1.5 border border-border bg-card p-2">
+        <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-xl border border-input bg-background p-2 transition-colors focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
           {prefs.interests.map((tag) => (
             <button
               key={tag}
               type="button"
               onClick={() => patch({ interests: prefs.interests.filter((t) => t !== tag) })}
-              className="inline-flex items-center gap-1 bg-primary px-2 py-1 font-mono text-xs text-primary-foreground"
+              className="inline-flex items-center gap-1 rounded-full bg-primary py-1 pl-3 pr-2 text-sm font-semibold text-primary-foreground"
               aria-label={`Remove ${tag}`}
             >
               #{tag} <X className="size-3" aria-hidden="true" />
@@ -169,7 +180,7 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
               onBlur={() => interestDraft && addInterest(interestDraft)}
               placeholder={prefs.interests.length ? 'Add more…' : 'Type an interest and press Enter'}
               aria-label="Add interest"
-              className="h-8 min-w-40 flex-1 bg-transparent px-1 text-sm outline-none"
+              className="h-8 min-w-40 flex-1 bg-transparent px-2 text-[0.98rem] outline-none"
             />
           )}
         </div>
@@ -179,48 +190,47 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
               key={s}
               type="button"
               onClick={() => addInterest(s)}
-              className="border border-border px-2 py-0.5 font-mono text-xs text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+              className="rounded-full border border-border bg-background px-3 py-1 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
             >
               +{s}
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           We first look for someone with a shared interest, then match you with anyone after a few seconds.
         </p>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={() => setShowFilters((v) => !v)}
-          className={cn(legend, 'self-start underline-offset-4 hover:underline')}
+          className="inline-flex items-center gap-2 self-start rounded-full px-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
           aria-expanded={showFilters}
         >
           {showFilters ? '− Hide filters' : '+ Gender & country filters'}
         </button>
         {showFilters && (
-          <div className="flex flex-col gap-5 border border-border bg-card p-4">
+          <div className={cn(card, 'flex flex-col gap-5')}>
             <div className="flex flex-col gap-2">
               <span className={legend}>Talk to</span>
-              <div className="grid grid-cols-3 border border-border">
+              <div className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1">
                 {(
                   [
                     ['any', 'Everyone'],
                     ['f', 'Females'],
                     ['m', 'Males'],
                   ] as [WantGender, string][]
-                ).map(([v, label], i) => (
+                ).map(([v, label]) => (
                   <button
                     key={v}
                     type="button"
                     onClick={() => patch({ wantGender: v })}
                     aria-pressed={prefs.wantGender === v}
                     className={cn(
-                      'h-10 text-sm',
-                      i > 0 && 'border-l border-border',
-                      prefs.wantGender === v ? 'bg-primary text-primary-foreground' : 'bg-background hover:bg-secondary',
+                      'h-10 rounded-full text-sm font-semibold transition-colors',
+                      prefs.wantGender === v ? 'bg-card text-foreground shadow-soft' : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
                     {label}
@@ -228,7 +238,7 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
                 ))}
               </div>
               {prefs.wantGender !== 'any' && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Only people who chose a gender can match this filter, so it may take longer.
                 </p>
               )}
@@ -254,7 +264,7 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
       </div>
 
       {micError && prefs.mode === 'voice' && (
-        <p className="border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+        <p className="rounded-2xl border border-destructive/30 bg-destructive/[0.07] p-4 text-sm font-medium text-destructive" role="alert">
           {micError}
         </p>
       )}
@@ -263,7 +273,7 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
         type="button"
         onClick={() => void start()}
         disabled={!nameCheck.ok || starting || !connOpen}
-        className="group flex h-14 w-full items-center justify-between bg-primary px-6 text-base font-bold uppercase tracking-tight text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+        className="group mt-1 flex h-14 w-full items-center justify-between rounded-full bg-primary pl-7 pr-5 text-lg font-semibold text-primary-foreground shadow-[0_10px_24px_-10px_var(--primary)] transition-colors hover:bg-[oklch(0.5_0.215_264)] disabled:opacity-50 disabled:shadow-none"
       >
         {starting ? 'Starting…' : !connOpen ? 'Connecting…' : prefs.mode === 'voice' ? 'Start talking' : 'Start chatting'}
         {starting || !connOpen ? (
@@ -273,7 +283,7 @@ export function SetupScreen({ initialMode }: { initialMode?: 'voice' | 'text' })
         )}
       </button>
       {prefs.mode === 'voice' && (
-        <p className="-mt-5 text-center text-xs text-muted-foreground">Your browser will ask for microphone access.</p>
+        <p className="-mt-2 text-center text-sm text-muted-foreground">Your browser will ask for microphone access.</p>
       )}
     </div>
   )

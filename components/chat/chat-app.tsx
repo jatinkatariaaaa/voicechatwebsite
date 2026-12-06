@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { AudioLines, Settings, Users } from 'lucide-react'
+import { Settings, Users } from 'lucide-react'
+import { Logo } from '@/components/brand/logo'
 import { getVox, useVox } from '@/lib/realtime/client'
 import { KEYS, storage } from '@/lib/realtime/storage'
 import { cn } from '@/lib/utils'
@@ -67,28 +68,30 @@ export function ChatApp() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
-        <Link href="/" className="flex items-center gap-2 font-heading font-black uppercase tracking-tight text-primary">
-          <AudioLines className="size-5" aria-hidden="true" />
-          Voxly
+      <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/85 px-4 backdrop-blur-md sm:px-6">
+        <Link href="/" className="rounded-lg text-foreground" aria-label="Voxly home">
+          <Logo markClassName="size-8" />
         </Link>
         <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:flex">
-            <span className={cn('size-2 rounded-full', conn === 'open' ? 'bg-success' : 'bg-amber-500')} aria-hidden="true" />
-            {conn === 'open' ? `${online} online` : conn === 'reconnecting' ? 'Reconnecting' : 'Connecting'}
+          <span className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-soft sm:flex">
+            <span
+              className={cn('size-2 rounded-full', conn === 'open' ? 'bg-success' : 'animate-pulse bg-sun')}
+              aria-hidden="true"
+            />
+            {conn === 'open' ? `${online} online` : conn === 'reconnecting' ? 'Reconnecting…' : 'Connecting…'}
           </span>
           {ageOk && (
             <>
               <button
                 type="button"
                 onClick={() => setPanel('friends')}
-                className="relative flex h-9 items-center gap-1.5 border border-border px-3 text-sm hover:bg-secondary"
+                className="relative flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold shadow-soft transition-colors hover:border-foreground/20"
                 data-testid="friends-button"
               >
                 <Users className="size-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Friends</span>
                 {badge > 0 && (
-                  <span className="absolute -right-2 -top-2 min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] font-bold text-primary-foreground">
+                  <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] font-bold leading-5 text-primary-foreground ring-2 ring-background">
                     {badge}
                   </span>
                 )}
@@ -96,7 +99,7 @@ export function ChatApp() {
               <button
                 type="button"
                 onClick={() => setPanel('settings')}
-                className="flex size-9 items-center justify-center border border-border hover:bg-secondary"
+                className="flex size-10 items-center justify-center rounded-full border border-border bg-card shadow-soft transition-colors hover:border-foreground/20"
                 aria-label="Settings"
               >
                 <Settings className="size-4" />

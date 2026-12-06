@@ -2,7 +2,9 @@
 
 Talk to strangers by voice or text, make friends, call them again. Anonymous, free, no signup.
 
-- **Website** (`/`): Next.js 16 + React 19 + Tailwind 4 — deploy on Vercel (or the same VM, see below).
+- **Website**: Next.js 16 + React 19 + Tailwind 4 — deploy on Vercel (or the same VM, see below).
+  Pages: home, about, safety, blog, contact, privacy, terms; the chat app at `/chat`; an owner
+  dashboard at `/admin` (contact messages, reports, bans).
 - **Realtime server** (`server/`): one small Node.js process — matchmaking, WebRTC signaling,
   chat relay, friends, direct messages, friend calls, moderation. SQLite (built into Node) for the
   little data that must persist.
@@ -44,7 +46,10 @@ Talk to strangers by voice or text, make friends, call them again. Anonymous, fr
 | 18+ confirmation, link/spam filter, flood limits, per-network limits | |
 | Move your identity to another device with a one-time code | |
 | Optional **Save with Google**, optional **Cloudflare Turnstile** bot check | off until configured |
-| Live “N online” counter | landing page polls a cached endpoint |
+| Live “N online” counter | polls a cached endpoint; shows “Live now” until 10+ people are online |
+| **Contact form** with topics (bug, safety, ban appeal…) | spam-checked and rate-limited on the server, kept 90 days |
+| **Owner dashboard** (`/admin`) | live stats, contact messages (reply / mark handled / delete), reports, ban & unban; needs `ADMIN_TOKEN` |
+| **Blog** | posts live in `lib/blog.ts`, with their own share images and structured data |
 
 ## Run it locally
 
@@ -91,7 +96,9 @@ VM (realtime server + HTTPS + TURN with one `docker compose up`), website on Ver
 ## Project layout
 
 ```
-app/, components/, lib/   website (Next.js)
+app/(site)/               website pages (home, about, safety, blog, contact, privacy, terms)
+app/chat, app/admin       the chat app and the owner dashboard
+components/, lib/         website components; lib/blog.ts holds the blog posts
   lib/realtime/client.ts  WebSocket client: reconnects, resumes chats, all actions
   lib/realtime/voice.ts   WebRTC engine: mic, TURN, ICE restarts, audio unlock, meters
 shared/                   protocol types + validation shared by website and server
