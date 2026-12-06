@@ -42,7 +42,7 @@ export function ChatLog({
         <button
           type="button"
           onClick={onLoadOlder}
-          className="self-center rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          className="self-center rounded-full border border-border bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           Load older messages
         </button>
@@ -53,7 +53,7 @@ export function ChatLog({
           return (
             <p
               key={l.id}
-              className="max-w-[90%] self-center rounded-2xl bg-secondary/70 px-3 py-1 text-center text-xs font-medium text-muted-foreground"
+              className="max-w-[90%] self-center rounded-2xl bg-white/[0.04] px-3 py-1 text-center text-xs font-medium text-muted-foreground ring-1 ring-border"
             >
               {l.text}
             </p>
@@ -78,7 +78,7 @@ export function ChatLog({
                   'whitespace-pre-wrap break-words rounded-[1.25rem] px-4 py-2.5 text-[0.95rem] leading-relaxed',
                   mine
                     ? 'rounded-br-md bg-primary text-primary-foreground'
-                    : 'rounded-bl-md bg-card text-foreground ring-1 ring-border',
+                    : 'rounded-bl-md bg-secondary text-foreground',
                   l.status === 'sending' && 'opacity-60',
                   l.status === 'failed' && 'opacity-60 line-through',
                 )}
@@ -96,7 +96,7 @@ export function ChatLog({
         )
       })}
       {peerTyping && (
-        <div className="flex items-center gap-1 self-start rounded-[1.25rem] rounded-bl-md bg-card px-4 py-3.5 ring-1 ring-border">
+        <div className="flex items-center gap-1 self-start rounded-[1.25rem] rounded-bl-md bg-secondary px-4 py-3.5">
           <span className="sr-only">{peerName} is typing</span>
           {[0, 120, 240].map((d) => (
             <span
@@ -140,7 +140,7 @@ export function Composer({
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-2 border-t border-border/80 bg-background/90 px-3 py-3 backdrop-blur sm:px-4">
+    <div className="flex shrink-0 items-center gap-2 border-t border-border/70 bg-surface/90 px-3 py-3 backdrop-blur sm:px-4">
       {onImage && (
         <>
           <input
@@ -164,7 +164,7 @@ export function Composer({
             type="button"
             disabled={disabled || uploading}
             onClick={() => fileRef.current?.click()}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-white/[0.04] text-muted-foreground transition-colors hover:text-brand disabled:opacity-40"
             aria-label="Send a photo"
           >
             {uploading ? <Loader2 className="size-5 animate-spin" /> : <ImageIcon className="size-5" />}
@@ -188,7 +188,7 @@ export function Composer({
           }
         }}
         aria-label="Message"
-        className="h-11 min-w-0 flex-1 rounded-full border border-input bg-card px-4 text-[0.95rem] shadow-[0_1px_2px_oklch(0.2_0.03_265/0.05)] outline-none transition-shadow placeholder:text-muted-foreground/80 focus-visible:border-primary/50 focus-visible:ring-4 focus-visible:ring-primary/15 disabled:opacity-50"
+        className="h-11 min-w-0 flex-1 rounded-full border border-input bg-background/70 px-4 text-[0.95rem] outline-none transition-shadow placeholder:text-muted-foreground/80 focus-visible:border-primary/60 focus-visible:ring-4 focus-visible:ring-primary/25 disabled:opacity-50"
       />
       <button
         type="button"

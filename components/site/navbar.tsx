@@ -46,7 +46,7 @@ export function Navbar() {
       className={cn(
         'sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-300',
         scrolled || open
-          ? 'border-b border-border/80 bg-background/85 shadow-[0_1px_0_rgb(14_23_48/0.02)] backdrop-blur-md'
+          ? 'glass border-b border-border/80'
           : 'border-b border-transparent bg-background/0',
       )}
     >
@@ -56,7 +56,7 @@ export function Navbar() {
         </Link>
 
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1 rounded-full border border-border/80 bg-card/70 p-1 shadow-soft backdrop-blur">
+          <ul className="flex items-center gap-1 rounded-full border border-border bg-white/[0.04] p-1 backdrop-blur">
             {NAV_LINKS.map((link) => {
               const active = isActive(pathname, link.href)
               return (
@@ -79,13 +79,13 @@ export function Navbar() {
 
         <div className="flex items-center gap-3">
           <OnlineCounter className="hidden items-center gap-2 text-sm font-medium text-muted-foreground lg:flex" />
-          <Link href="/chat" className={buttonClass('primary', 'md', 'hidden h-10 px-4 sm:inline-flex')}>
+          <Link href="/chat" className={buttonClass('sun', 'md', 'hidden h-10 px-4 sm:inline-flex')}>
             <Mic aria-hidden="true" />
             Start talking
           </Link>
           <button
             type="button"
-            className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground md:hidden"
+            className="flex size-10 items-center justify-center rounded-full border border-border bg-white/[0.04] text-foreground md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -109,17 +109,17 @@ export function Navbar() {
                       aria-current={active ? 'page' : undefined}
                       className="flex items-center justify-between py-4 font-heading text-2xl font-bold tracking-tight"
                     >
-                      <span className={active ? 'text-primary' : 'text-foreground'}>{link.label}</span>
+                      <span className={active ? 'text-brand' : 'text-foreground'}>{link.label}</span>
                       <ArrowRight className="size-5 text-muted-foreground" aria-hidden="true" />
                     </Link>
                   </li>
                 )
               })}
             </ul>
-            <div className="mt-8 rounded-3xl bg-navy p-6 text-navy-foreground">
+            <div className="panel-glow mt-8 rounded-3xl p-6 text-navy-foreground">
               <OnlineCounter className="flex items-center gap-2 text-sm font-medium text-navy-foreground/80" />
               <p className="mt-3 font-heading text-xl font-bold text-white">Someone is up for a chat right now.</p>
-              <Link href="/chat" className={buttonClass('primary', 'lg', 'mt-5 w-full')}>
+              <Link href="/chat" className={buttonClass('sun', 'lg', 'mt-5 w-full')}>
                 <Mic aria-hidden="true" />
                 Start talking
               </Link>

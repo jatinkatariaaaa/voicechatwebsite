@@ -19,7 +19,7 @@ function savedVoxlyId(): string {
 }
 
 const fieldClass =
-  'w-full rounded-xl border border-input bg-background px-4 text-[0.98rem] text-foreground shadow-[inset_0_1px_2px_rgb(14_23_48/0.04)] transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/25 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 aria-invalid:border-destructive aria-invalid:ring-destructive/15'
+  'w-full rounded-xl border border-input bg-background px-4 text-[0.98rem] text-foreground shadow-[inset_0_1px_2px_rgb(14_23_48/0.04)] transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/25 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/25 aria-invalid:border-destructive aria-invalid:ring-destructive/15'
 
 export function ContactForm() {
   const uid = useId()

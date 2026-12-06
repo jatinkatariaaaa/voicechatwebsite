@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 function Meta({ post }: { post: Post }) {
   return (
     <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-      <span className="font-semibold text-primary">{post.category}</span>
+      <span className="font-semibold text-brand">{post.category}</span>
       <span aria-hidden="true">·</span>
       <time dateTime={post.date}>{formatPostDate(post.date)}</time>
       <span aria-hidden="true">·</span>
@@ -51,7 +51,7 @@ export default function BlogPage() {
               <Meta post={featured} />
               <h2 className="mt-4 text-2xl font-bold leading-tight tracking-tight sm:text-[2rem]">{featured.title}</h2>
               <p className="mt-4 leading-relaxed text-muted-foreground">{featured.description}</p>
-              <span className="mt-6 inline-flex items-center gap-2 font-semibold text-primary">
+              <span className="mt-6 inline-flex items-center gap-2 font-semibold text-brand">
                 Read the article
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
@@ -72,7 +72,7 @@ export default function BlogPage() {
                     <Meta post={post} />
                     <h2 className="mt-3 text-xl font-bold leading-snug tracking-tight">{post.title}</h2>
                     <p className="mt-3 flex-1 leading-relaxed text-muted-foreground">{post.description}</p>
-                    <span className="mt-5 inline-flex items-center gap-2 font-semibold text-primary">
+                    <span className="mt-5 inline-flex items-center gap-2 font-semibold text-brand">
                       Read
                       <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </span>

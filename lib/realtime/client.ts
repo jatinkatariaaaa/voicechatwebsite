@@ -175,6 +175,8 @@ export class VoxClient {
   private stopRing: (() => void) | null = null
   private outbox: { roomId: string; msg: ClientMessage }[] = []
   private pendingLink: string | null = null
+  /** A name/gender change made before the server said welcome; sent right after it. */
+  private pendingProfile: { name?: string; gender?: Gender } | null = null
   private captchaToken: string | null = null
   private geo: Promise<string> | null = null
   private listenersBound = false
@@ -624,6 +626,11 @@ export class VoxClient {
       friends: m.friends,
       requests: m.requests,
     })
+    if (this.pendingProfile) {
+      const p = this.pendingProfile
+      this.pendingProfile = null
+      this.send({ t: 'profile', ...p })
+    }
 
     if (m.room) {
       const room = m.room
@@ -949,7 +956,8 @@ export class VoxClient {
     if (room && !room.ended) recentChats.finish(room.info.id)
     this.voice.stop()
     this.set({ phase: 'searching', searchSince: Date.now(), room: null })
-    this.send({ t: 'find', prefs })
+    // Not connected yet (first tap on the call button): the welcome handler sends it.
+    if (this.s.conn === 'open') this.send({ t: 'find', prefs })
   }
 
   /** Skip / Next: leave the current chat and find someone new with the same filters. */
@@ -964,7 +972,7 @@ export class VoxClient {
   }
 
   cancelSearch() {
-    this.send({ t: 'cancel' })
+    if (this.s.conn === 'open') this.send({ t: 'cancel' })
     this.set({ phase: 'idle' })
   }
 
@@ -986,9 +994,19 @@ export class VoxClient {
     this.set({ autoNext: v })
   }
 
+  /** Change name/gender. Before the connection is ready, it is queued and sent after the welcome. */
   updateProfile(patch: { name?: string; gender?: Gender }) {
     this.set({ profileError: null })
-    this.send({ t: 'profile', ...patch })
+    if (this.s.conn === 'open' && this.send({ t: 'profile', ...patch })) return
+    this.pendingProfile = { ...this.pendingProfile, ...patch }
+  }
+
+  /** Save search preferences without starting (used by the next Start / Next). */
+  setPrefs(patch: Partial<SearchPrefs>) {
+    const clean: SearchPrefs = { ...this.s.prefs, ...patch }
+    clean.interests = normalizeInterests(clean.interests)
+    storage.setJSON(KEYS.prefs, clean)
+    this.set({ prefs: clean })
   }
 
   /* ---------------- actions: in-chat ---------------- */

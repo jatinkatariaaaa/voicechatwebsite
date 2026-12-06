@@ -146,7 +146,7 @@ const smallBtn =
   'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-semibold transition-colors hover:bg-secondary disabled:opacity-50 [&_svg]:size-4'
 
 const fieldClass =
-  'h-12 w-full rounded-xl border border-input bg-background px-4 text-[0.98rem] transition-shadow placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15'
+  'h-12 w-full rounded-xl border border-input bg-background px-4 text-[0.98rem] transition-shadow placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/25'
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
@@ -164,7 +164,7 @@ function CopyButton({ text }: { text: string }) {
           () => undefined,
         )
       }}
-      className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold text-primary hover:bg-secondary"
+      className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold text-brand hover:bg-secondary"
     >
       {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
       {copied ? 'Copied' : 'Copy'}
@@ -181,7 +181,7 @@ function Shell({ children, actions }: { children: ReactNode; actions?: ReactNode
             <Link href="/" aria-label="Voxly home">
               <Logo />
             </Link>
-            <span className="rounded-full bg-navy px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-wider text-white">
+            <span className="rounded-full bg-sun/15 px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-wider text-sun ring-1 ring-sun/25">
               Owner
             </span>
           </div>
@@ -212,7 +212,7 @@ export function AdminDashboard() {
   if (token === null) {
     return (
       <Shell>
-        <LoaderCircle className="mx-auto mt-32 size-6 animate-spin text-primary" aria-label="Loading" />
+        <LoaderCircle className="mx-auto mt-32 size-6 animate-spin text-brand" aria-label="Loading" />
       </Shell>
     )
   }
@@ -242,7 +242,7 @@ function Login({ onToken }: { onToken: (token: string) => void }) {
   return (
     <Shell>
       <div className="mx-auto mt-12 max-w-md rounded-[2rem] border border-border bg-card p-7 shadow-soft sm:mt-20 sm:p-9">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary" aria-hidden="true">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-brand" aria-hidden="true">
           <KeyRound className="size-6" />
         </span>
         <h1 className="mt-5 font-heading text-3xl font-bold tracking-tight">Owner dashboard</h1>
@@ -441,7 +441,7 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
                 onClick={() => setFilter(f)}
                 className={cn(
                   'h-8 rounded-full border px-3.5 font-medium capitalize transition-colors',
-                  filter === f ? 'border-navy bg-navy text-white' : 'border-border bg-card text-muted-foreground hover:text-foreground',
+                  filter === f ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground',
                 )}
               >
                 {f}
@@ -498,7 +498,7 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
       </div>
 
       {notice && (
-        <div className="vox-pop fixed inset-x-0 bottom-6 z-40 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white shadow-lift" role="status">
+        <div className="vox-pop fixed inset-x-0 bottom-6 z-40 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full bg-popover px-5 py-3 text-sm font-semibold text-foreground shadow-lift ring-1 ring-border" role="status">
           {notice}
         </div>
       )}
@@ -568,7 +568,7 @@ function MessageCard({
         {handled ? (
           <span className="rounded-full bg-success/12 px-2.5 py-0.5 text-xs font-semibold text-success">Handled</span>
         ) : (
-          <span className="rounded-full bg-sun/35 px-2.5 py-0.5 text-xs font-semibold text-navy">New</span>
+          <span className="rounded-full bg-sun/15 px-2.5 py-0.5 text-xs font-semibold text-sun">New</span>
         )}
         <time className="ml-auto text-xs text-muted-foreground" dateTime={new Date(m.created_at).toISOString()} title={fullDate(m.created_at)}>
           {timeAgo(m.created_at)}
@@ -576,7 +576,7 @@ function MessageCard({
       </div>
       <p className="mt-4 font-semibold">
         {m.name || <span className="text-muted-foreground">No name given</span>}
-        <a href={mailto} className="ml-2 break-all font-normal text-primary hover:underline">
+        <a href={mailto} className="ml-2 break-all font-normal text-brand hover:underline">
           {m.email}
         </a>
       </p>
@@ -628,7 +628,7 @@ function ReportCard({
           {REASON_LABEL.get(r.reason) ?? r.reason}
         </span>
         {count > 1 && (
-          <span className="rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">{count} reports</span>
+          <span className="rounded-full bg-destructive/15 px-2.5 py-0.5 text-xs font-semibold text-destructive">{count} reports</span>
         )}
         <time className="ml-auto text-xs text-muted-foreground" dateTime={new Date(r.created_at).toISOString()} title={fullDate(r.created_at)}>
           {timeAgo(r.created_at)}
@@ -744,7 +744,7 @@ function BanForm({
 function Empty({ icon: Icon, children }: { icon: typeof Inbox; children: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-3xl border border-dashed border-border bg-card/60 px-6 py-16 text-center">
-      <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-primary" aria-hidden="true">
+      <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-brand" aria-hidden="true">
         <Icon className="size-6" />
       </span>
       <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">{children}</p>

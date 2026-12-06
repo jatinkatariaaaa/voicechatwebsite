@@ -87,7 +87,7 @@ function BlockView({ block }: { block: Block }) {
       return <blockquote>{inline(block.text)}</blockquote>
     case 'tip':
       return (
-        <aside className="mt-8! flex gap-4 rounded-2xl border border-sun/50 bg-sun/15 p-5">
+        <aside className="mt-8! flex gap-4 rounded-2xl border border-sun/30 bg-sun/10 p-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sun text-navy">
             <Lightbulb className="size-4" aria-hidden="true" />
           </span>
@@ -131,7 +131,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             All articles
           </Link>
           <p className="mt-8 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-            <span className="font-semibold text-primary">{post.category}</span>
+            <span className="font-semibold text-brand">{post.category}</span>
             <span aria-hidden="true">·</span>
             <time dateTime={post.date}>{formatPostDate(post.date)}</time>
             <span aria-hidden="true">·</span>
@@ -153,7 +153,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col items-start gap-5 rounded-[2rem] bg-navy p-7 text-navy-foreground sm:flex-row sm:items-center sm:justify-between sm:p-9">
+        <div className="mt-14 flex flex-col items-start gap-5 panel-glow rounded-[2rem] p-7 text-navy-foreground sm:flex-row sm:items-center sm:justify-between sm:p-9">
           <div>
             <p className="font-heading text-2xl font-bold text-white">Try it on a real call.</p>
             <p className="mt-1 text-navy-foreground/70">Free, anonymous, and no sign-up.</p>
@@ -176,9 +176,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               >
                 <BlogCover motif={p.motif} />
                 <div className="flex flex-1 flex-col p-6">
-                  <span className="text-sm font-semibold text-primary">{p.category}</span>
+                  <span className="text-sm font-semibold text-brand">{p.category}</span>
                   <span className="mt-2 font-heading text-lg font-bold leading-snug">{p.title}</span>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand">
                     Read
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </span>

@@ -41,7 +41,7 @@ export function RingDialog() {
               <button
                 type="button"
                 onClick={() => void vox.answerRing(true)}
-                className="flex size-16 items-center justify-center rounded-full bg-success text-white shadow-[0_10px_24px_-10px_var(--success)] transition-transform active:scale-95"
+                className="flex size-16 items-center justify-center rounded-full bg-success text-navy shadow-[0_10px_24px_-10px_var(--success)] transition-transform active:scale-95"
                 aria-label="Accept"
                 data-testid="accept-call"
               >
@@ -74,7 +74,7 @@ export function Toasts() {
         <div
           key={t.id}
           className={cn(
-            'vox-pop pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl border bg-card py-3 pl-3.5 pr-3 text-sm font-medium shadow-lift',
+            'vox-pop pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl border bg-popover py-3 pl-3.5 pr-3 text-sm font-medium shadow-lift',
             t.kind === 'error' && 'border-destructive/30',
             t.kind === 'success' && 'border-success/30',
             t.kind === 'info' && 'border-border',
@@ -85,7 +85,7 @@ export function Toasts() {
           ) : t.kind === 'success' ? (
             <CircleCheck className="size-5 shrink-0 text-success" aria-hidden="true" />
           ) : (
-            <Info className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            <Info className="size-5 shrink-0 text-brand" aria-hidden="true" />
           )}
           <span className="min-w-0 flex-1">{t.text}</span>
           <button
@@ -112,7 +112,7 @@ export function ConnBanner() {
   if (conn === 'reconnecting') {
     return (
       <div
-        className="flex items-center justify-center gap-2 bg-sun/35 px-4 py-2 text-center text-sm font-medium text-[oklch(0.33_0.07_60)]"
+        className="flex items-center justify-center gap-2 bg-sun/15 px-4 py-2 text-center text-sm font-medium text-sun"
         role="status"
       >
         <Loader2 className="size-3.5 animate-spin" /> Connection lost — reconnecting… your chat will resume.
